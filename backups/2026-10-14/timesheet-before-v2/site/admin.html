@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقارير الساعات — إدارة مركز بسمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --teal:#2A8FC7; --teal2:#74B82C; --coral:#E91E85;
+  --cream:#fdf7ef; --ink:#1c2e2b; --gray:#5c6b68; --border:rgba(42,143,199,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink)}
+nav{
+  background:#fff;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 14px rgba(42,143,199,.08);position:sticky;top:0;z-index:10;
+}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.nav-logo .badge{
+  width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--coral),#F06BA8);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;
+}
+.nav-logo strong{font-size:15px;font-weight:800}
+.logout-btn{
+  padding:9px 18px;border-radius:8px;border:1.5px solid var(--coral);color:var(--coral);
+  background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:6px;
+}
+.logout-btn:hover{background:rgba(233,30,133,.08)}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 20px 60px}
+.card{background:#fff;border-radius:16px;padding:26px;box-shadow:0 8px 24px rgba(42,143,199,.07);margin-bottom:22px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.card h2 i{color:var(--coral)}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.toolbar .month-field{display:flex;align-items:center;gap:10px}
+.toolbar input[type=month]{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px}
+.total-pill{background:rgba(233,30,133,.1);color:var(--coral);font-weight:800;font-size:14px;padding:9px 18px;border-radius:20px}
+.export-btn{
+  padding:9px 16px;border-radius:8px;border:1.5px solid var(--teal);color:var(--teal);
+  background:#fff;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.export-btn:hover{background:rgba(42,143,199,.06)}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+.summary-item{background:var(--cream);border-radius:12px;padding:14px 16px}
+.summary-item .name{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:4px;word-break:break-all}
+.summary-item .hours{font-size:18px;font-weight:800;color:var(--teal)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;color:var(--gray);font-weight:700;font-size:12.5px;padding:10px 8px;border-bottom:2px solid var(--border)}
+td{padding:11px 8px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.file-link{color:var(--coral);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.empty{text-align:center;color:var(--gray);padding:30px;font-size:13.5px}
+#loading, #denied{text-align:center;padding:80px 24px;color:var(--gray)}
+</style>
+</head>
+<body>
+
+<div id="loading"><p>جارٍ التحقق من الحساب...</p></div>
+<div id="denied" style="display:none">
+  <p>هذه الصفحة مخصصة لحسابات الإدارة فقط.</p>
+  <p style="margin-top:10px"><a href="timesheet.html" style="color:#2A8FC7;font-weight:700">الذهاب إلى صفحة تسجيل ساعاتي</a></p>
+</div>
+
+<div id="app" style="display:none">
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <span class="badge"><i class="ti ti-report"></i></span>
+      <strong>مركز بسمه — تقارير الإدارة</strong>
+    </a>
+    <button class="logout-btn" id="logoutBtn"><i class="ti ti-logout"></i> تسجيل الخروج</button>
+  </nav>
+
+  <div class="wrap">
+    <div class="card">
+      <h2><i class="ti ti-chart-bar"></i> ملخص ساعات المرشدين</h2>
+      <div class="toolbar">
+        <div class="month-field">
+          <label style="font-size:12.5px;color:var(--gray);font-weight:600">الشهر:</label>
+          <input type="month" id="monthPicker">
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="total-pill" id="totalPill">0 ساعة</span>
+          <button class="export-btn" id="exportBtn"><i class="ti ti-download"></i> تنزيل التقرير الكامل (CSV)</button>
+        </div>
+      </div>
+      <div id="summaryWrap" class="summary-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2><i class="ti ti-list-details"></i> كل التسجيلات</h2>
+      <div id="tableWrap"><p class="empty">جارٍ التحميل...</p></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script src="js/api-config.js"></script>
+<script src="js/timesheet.js"></script>
+<script>
+  const token = window.BasmaAuth.requireLogin();
+  let currentEntries = [];
+
+  if (token) {
+    const isAdmin = checkAdmin(token);
+    document.getElementById("loading").style.display = "none";
+    if (!isAdmin) {
+      document.getElementById("denied").style.display = "block";
+    } else {
+      document.getElementById("app").style.display = "block";
+      document.getElementById("monthPicker").value = BasmaTimesheet.currentMonth();
+      loadEntries();
+    }
+  }
+
+  function checkAdmin(idToken) {
+    try {
+      const payload = JSON.parse(decodeURIComponent(escape(atob(
+        idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+      ))));
+      const groups = payload["cognito:groups"] || [];
+      return Array.isArray(groups) ? groups.includes("admins") : String(groups).includes("admins");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", () => window.BasmaAuth.logout());
+  document.getElementById("monthPicker").addEventListener("change", loadEntries);
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    BasmaTimesheet.exportCsv(currentEntries, { month: document.getElementById("monthPicker").value, showEmail: true });
+  });
+
+  async function loadEntries() {
+    const month = document.getElementById("monthPicker").value;
+    const wrap = document.getElementById("tableWrap");
+    wrap.innerHTML = '<p class="empty">جارٍ التحميل...</p>';
+    try {
+      currentEntries = await BasmaTimesheet.fetchEntries(month);
+      renderSummary(currentEntries);
+      renderTable(currentEntries);
+      document.getElementById("totalPill").textContent =
+        BasmaTimesheet.totalHours(currentEntries).toFixed(2) + " ساعة";
+    } catch (e) {
+      wrap.innerHTML = `<p class="empty">${e.message}</p>`;
+    }
+  }
+
+  function renderSummary(entries) {
+    const grouped = BasmaTimesheet.groupByCounselor(entries);
+    const wrap = document.getElementById("summaryWrap");
+    const names = Object.keys(grouped);
+    if (!names.length) {
+      wrap.innerHTML = '<p class="empty">لا توجد تسجيلات لهذا الشهر بعد.</p>';
+      return;
+    }
+    wrap.innerHTML = names
+      .map((email) => {
+        const hours = BasmaTimesheet.totalHours(grouped[email]);
+        return `<div class="summary-item"><div class="name">${escapeHtml(email)}</div><div class="hours">${hours.toFixed(2)} ساعة</div></div>`;
+      })
+      .join("");
+  }
+
+  function renderTable(entries) {
+    const wrap = document.getElementById("tableWrap");
+    if (!entries.length) {
+      wrap.innerHTML = '<p class="empty">لا توجد تسجيلات لهذا الشهر بعد.</p>';
+      return;
+    }
+    let html = "<table><thead><tr><th>المرشد</th><th>التاريخ</th><th>الساعات</th><th>المدرسة</th><th>الملف</th></tr></thead><tbody>";
+    entries.forEach((e) => {
+      html += `<tr>
+        <td>${escapeHtml(e.email)}</td>
+        <td>${e.date}</td>
+        <td>${Number(e.hours).toFixed(2)}</td>
+        <td>${escapeHtml(e.school)}</td>
+        <td>${e.file_key ? `<a href="#" class="file-link" data-id="${e.id}"><i class="ti ti-paperclip"></i> عرض</a>` : "—"}</td>
+      </tr>`;
+    });
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+    wrap.querySelectorAll(".file-link").forEach((a) => {
+      a.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        try {
+          const { downloadUrl } = await BasmaTimesheet.requestDownloadUrl(a.dataset.id);
+          window.open(downloadUrl, "_blank");
+        } catch (e) {
+          alert(e.message);
+        }
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement("div");
+    d.textContent = s ?? "";
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>

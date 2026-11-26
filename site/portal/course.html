@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>الدورة — أكاديمية منى القاسم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/portal.css">
+<style>
+.sessions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sessions button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;cursor:pointer;text-align:right;line-height:1.35}
+.sessions button small{display:block;color:var(--gray);font-size:11.5px}
+.sessions button.on{border-color:var(--gold);background:var(--gold-soft)}
+.grades input{width:70px;padding:5px 6px;text-align:center}
+.grades input.dirty{border-color:var(--gold);background:var(--gold-soft)}
+.checkin{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.checkin input{width:150px;font-size:22px;letter-spacing:8px;text-align:center;direction:ltr}
+.pct{font-weight:700}
+</style>
+</head>
+<body>
+<nav id="topbar"></nav>
+<main class="wrap">
+  <h1 class="page" id="cTitle">...</h1>
+  <p class="lead" id="cMeta"></p>
+  <div class="tabs" id="tabs"></div>
+  <section id="pane"></section>
+</main>
+
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script src="js/portal-config.js"></script>
+<script src="js/portal.js"></script>
+<script>
+const { api, esc, fmtDate, fmtTs, fmtSize, toast } = Portal;
+const cid = new URLSearchParams(location.search).get("id");
+const ATT = { present: "حاضر", late: "متأخر", absent: "غائب", excused: "معذور" };
+let P, D, staff, tab, curSession = null, codeTimer = null;
+
+const $ = (id) => document.getElementById(id);
+const students = () => D.members.filter((m) => m.role === "student").sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email, "ar"));
+const nameOf = (email) => (D.members.find((m) => m.email === email) || {}).name || email;
+const attOf = (sid, email) => (D.attendance.find((a) => a.sessionId === sid && a.email === email) || {}).status || "";
+const gradeOf = (gid, email) => D.grades.find((g) => g.itemId === gid && g.email === email);
+
+function attPct(email) {
+  const done = D.sessions.filter((s) => s.date <= today());
+  if (!done.length) return null;
+  const n = done.filter((s) => ["present", "late"].includes(attOf(s.id, email))).length;
+  return Math.round((n / done.length) * 100);
+}
+function avgGrade(email) {
+  const xs = D.gradeItems.map((g) => { const x = gradeOf(g.id, email); return x && x.score != null ? (x.score / g.max) * 100 : null; }).filter((x) => x != null);
+  return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
+}
+const pctPill = (v) => v == null ? '<span class="muted">—</span>' : `<span class="pill ${v >= 80 ? "green" : v >= 60 ? "" : "red"} pct">${v}%</span>`;
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+
+function modal(html) { $("modalBox").innerHTML = html; $("modal").classList.remove("hidden"); }
+function closeModal() { $("modal").classList.add("hidden"); }
+$("modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
+
+async function busy(btn, fn) {
+  if (btn) btn.disabled = true;
+  try { await fn(); } catch (e) { toast(e.message, true); } finally { if (btn) btn.disabled = false; }
+}
+
+// ======================================================================
+async function load(keepTab) {
+  D = await api("GET", "/courses/" + cid);
+  staff = D.myRole === "admin" || D.myRole === "teacher";
+  const c = D.course;
+  document.title = c.name + " — أكاديمية منى القاسم";
+  $("cTitle").textContent = c.name;
+  $("cMeta").innerHTML = [c.diploma && esc(c.diploma), c.startDate && "📅 " + fmtDate(c.startDate) + (c.endDate ? " – " + fmtDate(c.endDate) : ""),
+    c.schedule && "🕒 " + esc(c.schedule), c.teachers.length && "👩‍🏫 " + c.teachers.map(esc).join("، ")].filter(Boolean).join(" · ");
+  const subs = D.files.filter((f) => f.kind === "submission").length;
+  const tabs = staff
+    ? [["att", "الحضور"], ["grades", "العلامات"], ["materials", "المواد"], ["subs", "التسليمات" + (subs ? ` <span class="badge">${subs}</span>` : "")], ["students", "الطلاب"]]
+    : [["att", "الحضور"], ["grades", "علاماتي"], ["materials", "المواد"], ["subs", "مهامي"]];
+  if (!keepTab || !tabs.some((t) => t[0] === tab)) tab = tabs[0][0];
+  $("tabs").innerHTML = tabs.map(([k, t]) => `<button data-k="${k}" class="${k === tab ? "on" : ""}">${t}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { tab = b.dataset.k; load(true).catch((e) => toast(e.message, true)); });
+  render();
+}
+
+function render() {
+  clearInterval(codeTimer);
+  ({ att: staff ? attStaff : attStudent, grades: staff ? gradesStaff : gradesStudent,
+     materials, subs: staff ? subsStaff : subsStudent, students: studentsTab })[tab]();
+}
+
+// ============================ الحضور — الأستاذ ============================
+function attStaff() {
+  if (curSession && !D.sessions.some((s) => s.id === curSession)) curSession = null;
+  if (!curSession && D.sessions.length) {
+    const t = today();
+    curSession = (D.sessions.find((s) => s.date === t) || [...D.sessions].reverse().find((s) => s.date <= t) || D.sessions[0]).id;
+  }
+  const s = D.sessions.find((x) => x.id === curSession);
+  const list = students();
+  $("pane").innerHTML = `
+  <div class="card">
+    <h2>اللقاءات <button class="btn sm gold" id="addS">+ لقاء جديد</button></h2>
+    ${D.sessions.length ? `<div class="sessions">${D.sessions.map((x, i) => `
+      <button data-s="${x.id}" class="${x.id === curSession ? "on" : ""}">${esc(x.title || "لقاء " + (i + 1))}<small>${fmtDate(x.date)}${x.codeOpen ? " · 🟢 الرمز مفتوح" : ""}</small></button>`).join("")}</div>`
+    : `<div class="empty">لا توجد لقاءات بعد — أضيفوا اللقاء الأول.</div>`}
+  </div>
+  ${s ? `
+  <div class="card">
+    <h2><span>${esc(s.title || "اللقاء")} — ${fmtDate(s.date)}</span>
+      <span class="row" style="gap:6px">
+        <button class="btn sm ghost" id="editS">تعديل</button>
+        <button class="btn sm danger" id="delS">حذف</button>
+      </span></h2>
+    <div id="codeArea" style="margin-bottom:16px"></div>
+    ${list.length ? `
+    <div class="row" style="margin-bottom:10px;justify-content:space-between">
+      <span class="muted">اضغطوا على حالة كل طالب ثم "حفظ". المسجّلون بالرمز يظهرون كحاضرين تلقائيًا.</span>
+      <span class="row" style="gap:6px"><button class="btn sm ghost" id="allPresent">الكل حاضر</button><button class="btn sm" id="saveAtt">حفظ الحضور</button></span>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>الطالب</th><th class="c">الحالة</th><th class="c">طريقة التسجيل</th><th class="c">نسبة الحضور الكلية</th></tr>
+      ${list.map((m) => { const a = D.attendance.find((x) => x.sessionId === s.id && x.email === m.email); return `
+      <tr data-e="${esc(m.email)}"><td><b>${esc(m.name || m.email)}</b><div class="muted">${esc(m.email)}</div></td>
+        <td class="c"><div class="att">${Object.entries(ATT).map(([k, t]) => `<button data-s="${k}" class="${a && a.status === k ? "on" : ""}">${t}</button>`).join("")}</div></td>
+        <td class="c muted">${a ? (a.by === "self" ? "🔢 بالرمز" : "✍️ يدوي") + " · " + fmtTs(a.at).split(",")[1] : "—"}</td>
+        <td class="c">${pctPill(attPct(m.email))}</td></tr>`; }).join("")}
+    </table></div>` : `<div class="empty">لا يوجد طلاب في هذه الدورة بعد.</div>`}
+  </div>` : ""}`;
+
+  $("addS").onclick = () => sessionForm();
+  document.querySelectorAll(".sessions button").forEach((b) => b.onclick = () => { curSession = b.dataset.s; render(); });
+  if (!s) return;
+  $("editS").onclick = () => sessionForm(s);
+  $("delS").onclick = () => { if (confirm("حذف هذا اللقاء وكل سجلات الحضور فيه؟")) busy(null, async () => { await api("DELETE", `/courses/${cid}/sessions/${s.id}`); curSession = null; await load(true); toast("حُذف اللقاء"); }); };
+  renderCode(s);
+  document.querySelectorAll(".att button").forEach((b) => b.onclick = () => {
+    const wasOn = b.classList.contains("on");
+    b.parentElement.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+    if (!wasOn) b.classList.add("on");
+  });
+  if (!list.length) return;
+  $("allPresent").onclick = () => document.querySelectorAll("tr[data-e] .att").forEach((g) => {
+    if (!g.querySelector(".on")) g.querySelector('[data-s="present"]').classList.add("on");
+  });
+  $("saveAtt").onclick = (e) => busy(e.target, async () => {
+    const records = [...document.querySelectorAll("tr[data-e]")].map((tr) => ({ email: tr.dataset.e, status: (tr.querySelector(".att .on") || {}).dataset?.s || "" }));
+    await api("PUT", `/courses/${cid}/attendance`, { sessionId: s.id, records });
+    await load(true); toast("✓ حُفظ الحضور");
+  });
+}
+
+function renderCode(s) {
+  const area = $("codeArea");
+  if (s.codeOpen && s.code) {
+    const tick = () => {
+      const left = s.codeUntil - Math.floor(Date.now() / 1000);
+      if (left <= 0) { clearInterval(codeTimer); s.codeOpen = false; return renderCode(s); }
+      const el = document.getElementById("codeLeft");
+      if (el) el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    };
+    area.innerHTML = `<div class="row" style="align-items:center;gap:16px">
+      <div><div class="muted">رمز الحضور — اعرضوه على الطلاب</div><div class="code-box">${esc(s.code)}</div></div>
+      <div><div class="muted">ينتهي بعد</div><b id="codeLeft" style="font-size:20px"></b></div>
+      <button class="btn sm ghost" id="refreshAtt">تحديث القائمة</button>
+      <button class="btn sm danger" id="closeCode">إغلاق الرمز</button></div>`;
+    tick(); codeTimer = setInterval(tick, 1000);
+    $("refreshAtt").onclick = () => load(true);
+    $("closeCode").onclick = () => busy(null, async () => { await api("PUT", `/courses/${cid}/sessions/${s.id}`, { closeCode: true }); await load(true); });
+  } else {
+    area.innerHTML = `<div class="row" style="align-items:center">
+      <span class="muted">اسمحوا للطلاب بتسجيل حضورهم بأنفسهم برمز من 4 أرقام:</span>
+      <select id="codeMin"><option value="10">10 دقائق</option><option value="15" selected>15 دقيقة</option><option value="30">30 دقيقة</option><option value="60">ساعة</option></select>
+      <button class="btn sm gold" id="openCode">فتح رمز الحضور</button></div>`;
+    $("openCode").onclick = (e) => busy(e.target, async () => {
+      await api("PUT", `/courses/${cid}/sessions/${s.id}`, { openCode: +$("codeMin").value });
+      await load(true);
+    });
+  }
+}
+
+function sessionForm(s) {
+  modal(`<h3>${s ? "تعديل اللقاء" : "لقاء جديد"}</h3>
+    <div class="field"><label>التاريخ</label><input type="date" id="sDate" value="${s ? s.date : today()}"></div>
+    <div class="field"><label>العنوان (اختياري)</label><input id="sTitle" value="${s ? esc(s.title) : ""}" placeholder="مثلًا: لقاء 3 — أساسيات التغذية"></div>
+    <div class="acts"><button class="btn" id="sSave">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+  $("sSave").onclick = (e) => busy(e.target, async () => {
+    const body = { date: $("sDate").value, title: $("sTitle").value };
+    if (s) await api("PUT", `/courses/${cid}/sessions/${s.id}`, body);
+    else curSession = (await api("POST", `/courses/${cid}/sessions`, body)).id;
+    closeModal(); await load(true);
+  });
+}
+
+// ============================ الحضور — الطالب ============================
+function attStudent() {
+  const open = D.sessions.some((s) => s.codeOpen);
+  const pct = attPct(P.email);
+  $("pane").innerHTML = `
+  <div class="card">
+    <h2>تسجيل الحضور ${open ? '<span class="pill green">🟢 التسجيل مفتوح الآن</span>' : ""}</h2>
+    <form class="checkin" id="ciForm">
+      <input id="ciCode" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+      <button class="btn gold">سجّلوا حضوري</button>
+      <span class="muted">أدخلوا الرمز الذي يعرضه الأستاذ/ة في بداية اللقاء.</span>
+    </form>
+  </div>
+  <div class="card">
+    <h2>سجل حضوري ${pct != null ? `<span>نسبة الحضور: ${pctPill(pct)}</span>` : ""}</h2>
+    ${D.sessions.length ? `<div class="tbl"><table><tr><th>اللقاء</th><th>التاريخ</th><th class="c">الحالة</th></tr>
+      ${D.sessions.map((s, i) => { const st = attOf(s.id, P.email); return `<tr><td>${esc(s.title || "لقاء " + (i + 1))}</td><td>${fmtDate(s.date)}</td>
+        <td class="c">${st ? `<span class="pill ${{ present: "green", late: "", absent: "red", excused: "blue" }[st]}">${ATT[st]}</span>` : s.date > today() ? '<span class="muted">قادم</span>' : '<span class="muted">—</span>'}</td></tr>`; }).join("")}
+    </table></div>` : `<div class="empty">لم تُضف لقاءات بعد.</div>`}
+  </div>`;
+  $("ciForm").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, async () => {
+    const r = await api("POST", `/courses/${cid}/checkin`, { code: $("ciCode").value });
+    toast("✓ سُجّل حضوركم — " + (r.title || fmtDate(r.date))); await load(true);
+  }); };
+}
+
+// ============================ العلامات ============================
+function gradesStaff() {
+  const list = students(), items = D.gradeItems;
+  $("pane").innerHTML = `
+  <div class="card">
+    <h2>العلامات <span class="row" style="gap:6px"><button class="btn sm gold" id="addG">+ بند علامة</button>${items.length && list.length ? '<button class="btn sm" id="saveG">حفظ التغييرات</button>' : ""}</span></h2>
+    ${!items.length ? `<div class="empty">أضيفوا بندًا أولًا (مثلًا: مهمة 1، مشروع، امتحان نهائي).</div>` : !list.length ? `<div class="empty">لا يوجد طلاب بعد.</div>` : `
+    <div class="tbl grades"><table>
+      <tr><th>الطالب</th>${items.map((g) => `<th class="c">${esc(g.title)}<br><small style="opacity:.7">من ${g.max}</small> <a href="#" data-del="${g.id}" style="color:#f5b5ac;font-size:11px">حذف</a></th>`).join("")}<th class="c">المعدل</th></tr>
+      ${list.map((m) => `<tr><td><b>${esc(m.name || m.email)}</b></td>
+        ${items.map((g) => { const x = gradeOf(g.id, m.email); return `<td class="c"><input data-g="${g.id}" data-e="${esc(m.email)}" data-orig="${x && x.score != null ? x.score : ""}" value="${x && x.score != null ? x.score : ""}" inputmode="decimal" title="${x && x.note ? esc(x.note) : ""}"></td>`; }).join("")}
+        <td class="c">${pctPill(avgGrade(m.email))}</td></tr>`).join("")}
+    </table></div><p class="muted" style="margin-top:8px">الخانات المعدّلة تظهر باللون الذهبي حتى تحفظوها. اتركوا الخانة فارغة لحذف العلامة.</p>`}
+  </div>`;
+  $("addG").onclick = () => {
+    modal(`<h3>بند علامة جديد</h3>
+      <div class="field"><label>الاسم</label><input id="gT" placeholder="مثلًا: مهمة 1"></div>
+      <div class="field"><label>العلامة القصوى</label><input id="gM" type="number" value="100" min="1"></div>
+      <div class="acts"><button class="btn" id="gS">إضافة</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+    $("gS").onclick = (e) => busy(e.target, async () => { await api("POST", `/courses/${cid}/grade-items`, { title: $("gT").value, max: $("gM").value }); closeModal(); await load(true); });
+  };
+  document.querySelectorAll("[data-del]").forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    if (confirm("حذف هذا البند وكل علاماته؟")) busy(null, async () => { await api("DELETE", `/courses/${cid}/grade-items/${a.dataset.del}`); await load(true); });
+  });
+  document.querySelectorAll(".grades input").forEach((i) => i.oninput = () => i.classList.toggle("dirty", i.value !== i.dataset.orig));
+  if ($("saveG")) $("saveG").onclick = (e) => busy(e.target, async () => {
+    const byItem = {};
+    document.querySelectorAll(".grades input.dirty").forEach((i) => (byItem[i.dataset.g] = byItem[i.dataset.g] || []).push({ email: i.dataset.e, score: i.value.trim() }));
+    if (!Object.keys(byItem).length) return toast("لا توجد تغييرات");
+    for (const [itemId, records] of Object.entries(byItem)) await api("PUT", `/courses/${cid}/grades`, { itemId, records });
+    await load(true); toast("✓ حُفظت العلامات");
+  });
+}
+
+function gradesStudent() {
+  const avg = avgGrade(P.email);
+  $("pane").innerHTML = `<div class="card"><h2>علاماتي ${avg != null ? `<span>المعدل: ${pctPill(avg)}</span>` : ""}</h2>
+    ${D.gradeItems.length ? `<div class="tbl"><table><tr><th>البند</th><th class="c">العلامة</th><th>ملاحظة</th></tr>
+      ${D.gradeItems.map((g) => { const x = gradeOf(g.id, P.email); return `<tr><td>${esc(g.title)}</td>
+        <td class="c">${x && x.score != null ? `<b>${x.score}</b> <span class="muted">/ ${g.max}</span>` : '<span class="muted">لم تُرصد بعد</span>'}</td><td class="muted">${x ? esc(x.note) : ""}</td></tr>`; }).join("")}
+    </table></div>` : `<div class="empty">لا توجد علامات بعد.</div>`}</div>`;
+}
+
+// ============================ الملفات ============================
+const icon = (n) => ({ pdf: "📕", doc: "📘", docx: "📘", ppt: "📙", pptx: "📙", xls: "📗", xlsx: "📗", mp4: "🎬", mov: "🎬", jpg: "🖼️", jpeg: "🖼️", png: "🖼️", zip: "🗜️" })[n.split(".").pop().toLowerCase()] || "📄";
+
+function fileRow(f, canDelete, showOwner) {
+  return `<div class="file"><div class="ico">${icon(f.name)}</div>
+    <div class="info"><b>${esc(f.title || f.name)}</b><span class="muted">${f.title ? esc(f.name) + " · " : ""}${fmtSize(f.size)} · ${fmtTs(f.uploadedAt)}${showOwner ? " · " + esc(f.ownerName || nameOf(f.owner)) : ""}</span></div>
+    <button class="btn sm ghost" data-dl="${f.id}">تنزيل</button>${canDelete ? `<button class="btn sm danger" data-rm="${f.id}">حذف</button>` : ""}</div>`;
+}
+
+function uploader(kind, label) {
+  return `<form class="row" id="upForm" style="margin-bottom:14px">
+    <div class="field"><label>العنوان (اختياري)</label><input id="upTitle" placeholder="${kind === "material" ? "مثلًا: عرض اللقاء الثالث" : "مثلًا: المهمة الأولى"}"></div>
+    <div class="field"><label>الملف (حتى 500MB)</label><input type="file" id="upFile"></div>
+    <button class="btn gold">${label}</button>
+    <div style="flex-basis:100%" class="hidden" id="upProg"><div class="progress"><div id="upBar"></div></div></div></form>`;
+}
+
+function wireFiles(kind) {
+  const form = $("upForm");
+  if (form) form.onsubmit = (e) => { e.preventDefault(); const f = $("upFile").files[0]; if (!f) return toast("اختاروا ملفًا", true);
+    busy(e.submitter, async () => {
+      $("upProg").classList.remove("hidden");
+      await Portal.upload(cid, f, kind, $("upTitle").value, (x) => ($("upBar").style.width = Math.round(x * 100) + "%"));
+      toast("✓ رُفع الملف"); await load(true);
+    });
+  };
+  document.querySelectorAll("[data-dl]").forEach((b) => b.onclick = () => busy(b, () => Portal.download(cid, b.dataset.dl)));
+  document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => {
+    if (confirm("حذف هذا الملف نهائيًا؟")) busy(b, async () => { await api("DELETE", `/courses/${cid}/files/${b.dataset.rm}`); await load(true); toast("حُذف الملف"); });
+  });
+}
+
+function materials() {
+  const files = D.files.filter((f) => f.kind === "material");
+  $("pane").innerHTML = `<div class="card"><h2>مواد الدورة</h2>
+    ${staff ? uploader("material", "رفع مادة") : ""}
+    ${files.length ? files.map((f) => fileRow(f, staff, false)).join("") : `<div class="empty">لا توجد مواد بعد.</div>`}</div>`;
+  wireFiles("material");
+}
+
+function subsStudent() {
+  const files = D.files.filter((f) => f.kind === "submission" && f.owner === P.email);
+  $("pane").innerHTML = `<div class="card"><h2>مهامي</h2>
+    <p class="muted" style="margin-bottom:12px">الملفات التي ترفعونها هنا يراها الأستاذ/ة والإدارة فقط.</p>
+    ${uploader("submission", "رفع مهمة")}
+    ${files.length ? files.map((f) => fileRow(f, true, false)).join("") : `<div class="empty">لم ترفعوا أي مهمة بعد.</div>`}</div>`;
+  wireFiles("submission");
+}
+
+function subsStaff() {
+  const files = D.files.filter((f) => f.kind === "submission");
+  const byStudent = {};
+  files.forEach((f) => (byStudent[f.owner] = byStudent[f.owner] || []).push(f));
+  $("pane").innerHTML = `<div class="card"><h2>تسليمات الطلاب</h2>
+    ${files.length ? Object.entries(byStudent).map(([email, fs]) => `<h3 style="font-size:14.5px;margin:14px 0 2px;color:var(--navy)">${esc(nameOf(email))} <span class="muted">(${fs.length})</span></h3>
+      ${fs.map((f) => fileRow(f, true, false)).join("")}`).join("") : `<div class="empty">لم يرفع الطلاب أي مهام بعد.</div>`}</div>`;
+  wireFiles("submission");
+}
+
+// ============================ الطلاب ============================
+function studentsTab() {
+  const isAdmin = D.myRole === "admin";
+  const list = students(), teachers = D.members.filter((m) => m.role === "teacher");
+  const member = (m, showStats) => `<tr><td><b>${esc(m.name || "—")}</b></td><td dir="ltr" style="text-align:right">${esc(m.email)}</td>
+    <td dir="ltr" style="text-align:right">${m.phone ? `<a href="tel:${esc(m.phone)}">${esc(m.phone.replace("+972", "0"))}</a>` : ""}</td>
+    ${showStats ? `<td class="c">${pctPill(attPct(m.email))}</td><td class="c">${pctPill(avgGrade(m.email))}</td>` : "<td></td><td></td>"}
+    ${isAdmin ? `<td class="c"><button class="btn sm danger" data-rmm="${esc(m.email)}">إزالة</button></td>` : ""}</tr>`;
+  $("pane").innerHTML = `<div class="card">
+    <h2>المشاركون (${list.length} طالب/ة) ${isAdmin ? '<button class="btn sm gold" id="addM">+ إضافة للدورة</button>' : ""}</h2>
+    <div class="tbl"><table>
+      <tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th class="c">الحضور</th><th class="c">معدل العلامات</th>${isAdmin ? "<th></th>" : ""}</tr>
+      ${teachers.map((m) => member(m, false).replace("<td><b>", '<td><span class="pill blue">أستاذ/ة</span> <b>')).join("")}
+      ${list.map((m) => member(m, true)).join("")}
+    </table></div>
+    ${!list.length ? '<div class="empty">لا يوجد طلاب بعد. أضيفوهم من هنا أو من تبويب "التسجيلات" في لوحة الإدارة.</div>' : ""}
+  </div>`;
+  if (!isAdmin) return;
+  $("addM").onclick = () => {
+    modal(`<h3>إضافة للدورة</h3><p class="muted" style="margin-bottom:10px">يجب أن يكون للشخص حساب في البوابة (من لوحة الإدارة ← المستخدمون).</p>
+      <div class="field"><label>البريد الإلكتروني</label><input id="mE" type="email" dir="ltr"></div>
+      <div class="field"><label>الدور في الدورة</label><select id="mR"><option value="student">طالب/ة</option><option value="teacher">أستاذ/ة</option></select></div>
+      <div class="acts"><button class="btn" id="mS">إضافة</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+    $("mS").onclick = (e) => busy(e.target, async () => { await api("POST", `/courses/${cid}/members`, { email: $("mE").value, role: $("mR").value }); closeModal(); await load(true); toast("✓ أُضيف"); });
+  };
+  document.querySelectorAll("[data-rmm]").forEach((b) => b.onclick = () => {
+    if (confirm("إزالة " + b.dataset.rmm + " من الدورة؟ (الحساب نفسه يبقى)")) busy(b, async () => { await api("DELETE", `/courses/${cid}/members/${encodeURIComponent(b.dataset.rmm)}`); await load(true); });
+  });
+}
+
+// ======================================================================
+(async () => {
+  P = await Portal.requireRole();
+  if (!P) return;
+  Portal.header(P, [{ text: P.role === "admin" ? "لوحة الإدارة" : "دوراتي", href: P.role === "admin" ? "/portal/admin.html#courses" : "/portal/index.html" }, { text: "الدورة" }]);
+  if (!cid) return (location.href = "/portal/index.html");
+  try { await load(); } catch (e) { $("cTitle").textContent = "تعذّر فتح الدورة"; $("cMeta").textContent = e.message; }
+})();
+</script>
+</body>
+</html>

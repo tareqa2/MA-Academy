@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل ساعات العمل — مركز بسمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --teal:#2A8FC7; --teal2:#74B82C; --coral:#E91E85;
+  --cream:#fdf7ef; --ink:#1c2e2b; --gray:#5c6b68; --border:rgba(42,143,199,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink)}
+nav{
+  background:#fff;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 14px rgba(42,143,199,.08);position:sticky;top:0;z-index:10;
+}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.nav-logo .badge{
+  width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;
+}
+.nav-logo strong{font-size:15px;font-weight:800}
+.logout-btn{
+  padding:9px 18px;border-radius:8px;border:1.5px solid var(--coral);color:var(--coral);
+  background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:6px;
+}
+.logout-btn:hover{background:rgba(233,30,133,.08)}
+.wrap{max-width:900px;margin:0 auto;padding:32px 20px 60px}
+.card{background:#fff;border-radius:16px;padding:26px;box-shadow:0 8px 24px rgba(42,143,199,.07);margin-bottom:22px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.card h2 i{color:var(--teal)}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px;margin-bottom:14px}
+.field label{display:block;font-size:12.5px;color:var(--gray);margin-bottom:6px;font-weight:600}
+.field input{
+  width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:9px;
+  font-family:inherit;font-size:14px;color:var(--ink);
+}
+.field input:focus{outline:none;border-color:var(--teal)}
+.file-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.file-row input[type=file]{font-size:13px}
+.submit-btn{
+  background:var(--teal);color:#fff;border:none;padding:12px 26px;border-radius:9px;
+  font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+}
+.submit-btn:hover{background:var(--teal2)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+.msg{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px}
+.msg.ok{background:rgba(42,143,199,.08);color:var(--teal)}
+.msg.err{background:rgba(220,60,60,.08);color:#c23b3b}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.toolbar .month-field{display:flex;align-items:center;gap:10px}
+.toolbar input[type=month]{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px}
+.total-pill{
+  background:rgba(42,143,199,.09);color:var(--teal);font-weight:800;font-size:14px;
+  padding:9px 18px;border-radius:20px;
+}
+.export-btn{
+  padding:9px 16px;border-radius:8px;border:1.5px solid var(--teal);color:var(--teal);
+  background:#fff;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.export-btn:hover{background:rgba(42,143,199,.06)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;color:var(--gray);font-weight:700;font-size:12.5px;padding:10px 8px;border-bottom:2px solid var(--border)}
+td{padding:11px 8px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.file-link{color:var(--coral);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.empty{text-align:center;color:var(--gray);padding:30px;font-size:13.5px}
+#loading{text-align:center;padding:80px 24px;color:var(--gray)}
+</style>
+</head>
+<body>
+
+<div id="loading"><p>جارٍ التحقق من الحساب...</p></div>
+
+<div id="app" style="display:none">
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <span class="badge"><i class="ti ti-flower"></i></span>
+      <strong>مركز بسمه — تسجيل الساعات</strong>
+    </a>
+    <button class="logout-btn" id="logoutBtn"><i class="ti ti-logout"></i> تسجيل الخروج</button>
+  </nav>
+
+  <div class="wrap">
+    <div class="card">
+      <h2><i class="ti ti-clock-plus"></i> تسجيل يوم عمل جديد</h2>
+      <form id="entryForm">
+        <div class="form-row">
+          <div class="field">
+            <label>التاريخ</label>
+            <input type="date" id="fDate" required>
+          </div>
+          <div class="field">
+            <label>عدد الساعات</label>
+            <input type="number" id="fHours" step="0.25" min="0.25" max="24" placeholder="مثال: 3.5" required>
+          </div>
+          <div class="field">
+            <label>اسم المدرسة</label>
+            <input type="text" id="fSchool" placeholder="اكتب اسم المدرسة" required>
+          </div>
+        </div>
+        <div class="file-row">
+          <label style="font-size:12.5px;color:var(--gray);font-weight:600">إرفاق ملف (اختياري):</label>
+          <input type="file" id="fFile">
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn"><i class="ti ti-device-floppy"></i> حفظ التسجيل</button>
+        <div id="formMsg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2><i class="ti ti-list-details"></i> تسجيلاتي</h2>
+      <div class="toolbar">
+        <div class="month-field">
+          <label style="font-size:12.5px;color:var(--gray);font-weight:600">الشهر:</label>
+          <input type="month" id="monthPicker">
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="total-pill" id="totalPill">0 ساعة</span>
+          <button class="export-btn" id="exportBtn"><i class="ti ti-download"></i> تنزيل التقرير (CSV)</button>
+        </div>
+      </div>
+      <div id="tableWrap"><p class="empty">جارٍ التحميل...</p></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script src="js/api-config.js"></script>
+<script src="js/timesheet.js"></script>
+<script>
+  const token = window.BasmaAuth.requireLogin();
+  let currentEntries = [];
+
+  if (token) {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    document.getElementById("monthPicker").value = BasmaTimesheet.currentMonth();
+    loadEntries();
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", () => window.BasmaAuth.logout());
+  document.getElementById("monthPicker").addEventListener("change", loadEntries);
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    BasmaTimesheet.exportCsv(currentEntries, { month: document.getElementById("monthPicker").value });
+  });
+
+  async function loadEntries() {
+    const month = document.getElementById("monthPicker").value;
+    const wrap = document.getElementById("tableWrap");
+    wrap.innerHTML = '<p class="empty">جارٍ التحميل...</p>';
+    try {
+      currentEntries = await BasmaTimesheet.fetchEntries(month);
+      renderTable(currentEntries);
+      document.getElementById("totalPill").textContent =
+        BasmaTimesheet.totalHours(currentEntries).toFixed(2) + " ساعة";
+    } catch (e) {
+      wrap.innerHTML = `<p class="empty">${e.message}</p>`;
+    }
+  }
+
+  function renderTable(entries) {
+    const wrap = document.getElementById("tableWrap");
+    if (!entries.length) {
+      wrap.innerHTML = '<p class="empty">لا توجد تسجيلات لهذا الشهر بعد.</p>';
+      return;
+    }
+    let html = "<table><thead><tr><th>التاريخ</th><th>الساعات</th><th>المدرسة</th><th>الملف</th></tr></thead><tbody>";
+    entries.forEach((e) => {
+      html += `<tr>
+        <td>${e.date}</td>
+        <td>${Number(e.hours).toFixed(2)}</td>
+        <td>${escapeHtml(e.school)}</td>
+        <td>${e.file_key ? `<a href="#" class="file-link" data-id="${e.id}"><i class="ti ti-paperclip"></i> عرض</a>` : "—"}</td>
+      </tr>`;
+    });
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+    wrap.querySelectorAll(".file-link").forEach((a) => {
+      a.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        try {
+          const { downloadUrl } = await BasmaTimesheet.requestDownloadUrl(a.dataset.id);
+          window.open(downloadUrl, "_blank");
+        } catch (e) {
+          alert(e.message);
+        }
+      });
+    });
+  }
+
+  document.getElementById("entryForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    const msg = document.getElementById("formMsg");
+    msg.innerHTML = "";
+    btn.disabled = true;
+    try {
+      const date = document.getElementById("fDate").value;
+      const hours = document.getElementById("fHours").value;
+      const school = document.getElementById("fSchool").value.trim();
+      const file = document.getElementById("fFile").files[0];
+
+      let fileKey = null;
+      if (file) {
+        const { uploadUrl, fileKey: key } = await BasmaTimesheet.requestUploadUrl(file.name);
+        await BasmaTimesheet.uploadFileToS3(uploadUrl, file);
+        fileKey = key;
+      }
+
+      await BasmaTimesheet.createEntry({ date, hours, school, fileKey });
+      msg.innerHTML = '<div class="msg ok">تم حفظ التسجيل بنجاح.</div>';
+      document.getElementById("entryForm").reset();
+      loadEntries();
+    } catch (e) {
+      msg.innerHTML = `<div class="msg err">${e.message}</div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function escapeHtml(s) {
+    const d = document.createElement("div");
+    d.textContent = s ?? "";
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>

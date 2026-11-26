@@ -1,0 +1,27 @@
+# --- Personal data: student registrations (names, phones) — never publish ---
+data/leads/
+*.xlsx
+*.csv
+leads*.json
+imported_leads.json
+
+# --- Large media: GitHub blocks files over 100 MB; videos are served from S3 ---
+*.mp4
+*.mov
+*.webm
+
+# --- Keys / secrets ---
+*.pem
+*.key
+.env
+.env.*
+*credentials*
+
+# --- Scratch / old copies ---
+_unused/
+_tmpcheck/
+__pycache__/
+*.pyc
+*.zip
+.DS_Store
+Thumbs.db

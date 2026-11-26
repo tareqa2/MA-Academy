@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الملفات — مركز بسمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --teal:#2A8FC7; --teal2:#74B82C; --coral:#E91E85;
+  --cream:#fdf7ef; --ink:#1c2e2b; --gray:#5c6b68; --border:rgba(42,143,199,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink)}
+nav{
+  background:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 2px 14px rgba(42,143,199,.08);position:sticky;top:0;z-index:10;flex-wrap:wrap;
+}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-width:0}
+.nav-logo .badge{
+  width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;
+}
+.nav-logo strong{font-size:15px;font-weight:800;display:block}
+.nav-logo span.who{font-size:12px;color:var(--gray)}
+.nav-actions{display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{
+  padding:9px 14px;border-radius:8px;border:1.5px solid var(--coral);color:var(--coral);background:#fff;
+  font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;text-decoration:none;
+}
+.nav-btn.teal{border-color:var(--teal);color:var(--teal)}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 60px}
+.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(42,143,199,.07);margin-bottom:22px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card h2 i{color:var(--teal)}
+
+.drop{
+  display:block;border:2px dashed var(--border);border-radius:14px;padding:34px 16px;text-align:center;cursor:pointer;
+  transition:.15s;background:#fbfdfe;
+}
+.drop:hover,.drop.over{border-color:var(--teal);background:rgba(42,143,199,.05)}
+.drop i{font-size:38px;color:var(--teal)}
+.drop p{font-weight:700;margin-top:8px}
+.drop small{color:var(--gray);font-size:12.5px}
+#fileInput{display:none}
+
+.queue{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.q-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px}
+.q-top{display:flex;justify-content:space-between;gap:10px}
+.q-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-state{color:var(--gray);white-space:nowrap}
+.q-state.ok{color:var(--teal2)} .q-state.err{color:#c23b3b}
+.bar{height:5px;background:#eef3f6;border-radius:4px;margin-top:8px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select{
+  padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13.5px;background:#fff;
+}
+.toolbar input{flex:1;min-width:180px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th{text-align:right;color:var(--gray);font-weight:700;font-size:12.5px;padding:10px 8px;border-bottom:2px solid var(--border)}
+td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+td.name{font-weight:700;word-break:break-word}
+td.name i{color:var(--teal);margin-left:4px}
+.act{border:none;background:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:12.5px;
+  display:inline-flex;align-items:center;gap:3px;padding:4px 6px;border-radius:6px}
+.act.dl{color:var(--teal)} .act.del{color:#c23b3b}
+.act:hover{background:rgba(42,143,199,.07)}
+.empty{text-align:center;color:var(--gray);padding:30px;font-size:13.5px}
+.msg{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px}
+.msg.err{background:rgba(220,60,60,.08);color:#c23b3b}
+#loading{text-align:center;padding:80px 24px;color:var(--gray)}
+@media (max-width:720px){
+  nav{padding:12px 16px} .card{padding:18px}
+  table{min-width:0;font-size:12.5px} th,td{padding:8px 5px}
+  .col-date{display:none}
+  .act{padding:4px 2px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading"><p>جارٍ التحقق من الحساب...</p></div>
+
+<div id="app" style="display:none">
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <span class="badge"><i class="ti ti-flower"></i></span>
+      <span><strong>مركز بسمه — الملفات</strong><span class="who" id="who"></span></span>
+    </a>
+    <div class="nav-actions">
+      <a href="timesheet.html" class="nav-btn teal" id="backLink"><i class="ti ti-clock-plus"></i> تسجيل الساعات</a>
+      <button class="nav-btn" id="logoutBtn"><i class="ti ti-logout"></i> خروج</button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <div class="card">
+      <h2><i class="ti ti-cloud-upload"></i> رفع ملفات</h2>
+      <label class="drop" id="drop" for="fileInput">
+        <i class="ti ti-upload"></i>
+        <p>اسحبوا الملفات إلى هنا أو اضغطوا للاختيار</p>
+        <small>أي نوع ملف · يمكن اختيار أكثر من ملف · حتى 100MB للملف</small>
+      </label>
+      <input type="file" id="fileInput" multiple>
+      <div class="queue" id="queue"></div>
+    </div>
+
+    <div class="card">
+      <h2><i class="ti ti-folder"></i> <span id="listTitle">ملفاتي</span>
+        <span id="countLabel" style="font-weight:600;color:var(--gray);font-size:13px"></span></h2>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="بحث باسم الملف...">
+        <select id="ownerFilter" style="display:none"><option value="">كل الموظفين</option></select>
+      </div>
+      <div id="listWrap" class="table-wrap"><p class="empty">جارٍ التحميل...</p></div>
+      <div id="listMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script src="js/api-config.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const API = window.BASMA_API_CONFIG.baseUrl;
+  const MAX_SIZE = 100 * 1024 * 1024;
+  const token = window.BasmaAuth.requireLogin();
+  const admin = token && window.BasmaAuth.isAdmin();
+  let files = [];
+
+  if (token) {
+    $("loading").style.display = "none";
+    $("app").style.display = "block";
+    $("who").textContent = BasmaAuth.userName() || BasmaAuth.userEmail();
+    if (admin) {
+      $("backLink").href = "admin.html";
+      $("backLink").innerHTML = '<i class="ti ti-layout-dashboard"></i> لوحة الإدارة';
+      $("listTitle").textContent = "كل الملفات";
+      $("ownerFilter").style.display = "";
+    }
+    loadFiles();
+  }
+
+  $("logoutBtn").addEventListener("click", () => BasmaAuth.logout());
+  $("search").addEventListener("input", render);
+  $("ownerFilter").addEventListener("change", render);
+
+  function headers(extra) {
+    return Object.assign({ Authorization: "Bearer " + sessionStorage.getItem("basma_id_token") }, extra || {});
+  }
+  async function api(path, opts) {
+    const res = await fetch(API + path, Object.assign({}, opts, { headers: headers(opts && opts.headers) }));
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error("انتهت الجلسة — يرجى تسجيل الدخول من جديد.");
+    if (!res.ok) throw new Error(data.error || "حدث خطأ، حاولوا مرة أخرى.");
+    return data;
+  }
+
+  // ---------- الرفع ----------
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => uploadAll(e.dataTransfer.files));
+  $("fileInput").addEventListener("change", (e) => { uploadAll(e.target.files); e.target.value = ""; });
+
+  async function uploadAll(fileList) {
+    const list = Array.from(fileList || []);
+    if (!list.length) return;
+    // ملفان في نفس الوقت — أسرع من واحد، وأخف على الاتصال من الكل معًا
+    const queue = list.map(addQueueItem);
+    let i = 0;
+    async function worker() { while (i < queue.length) await uploadOne(queue[i++]); }
+    await Promise.all([worker(), worker()]);
+    loadFiles();
+  }
+
+  function addQueueItem(file) {
+    const el = document.createElement("div");
+    el.className = "q-item";
+    el.innerHTML = `<div class="q-top"><span class="q-name"></span><span class="q-state">بالانتظار</span></div><div class="bar"><span></span></div>`;
+    el.querySelector(".q-name").textContent = file.name;
+    $("queue").prepend(el);
+    return { file, el };
+  }
+
+  async function uploadOne({ file, el }) {
+    const state = el.querySelector(".q-state"), bar = el.querySelector(".bar span");
+    const fail = (m) => { state.textContent = m; state.className = "q-state err"; };
+    if (file.size > MAX_SIZE) return fail("أكبر من 100MB");
+    if (file.size === 0) return fail("ملف فارغ");
+    try {
+      state.textContent = "جارٍ الرفع...";
+      const { uploadUrl } = await api("/files/upload-url", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: file.name }),
+      });
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", uploadUrl);
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) bar.style.width = (e.loaded / e.total * 100) + "%"; };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject());
+        xhr.onerror = reject;
+        xhr.send(file);
+      });
+      bar.style.width = "100%";
+      state.textContent = "تم ✓"; state.className = "q-state ok";
+    } catch (e) {
+      fail(e && e.message ? e.message : "فشل الرفع");
+    }
+  }
+
+  // ---------- القائمة ----------
+  async function loadFiles() {
+    try {
+      files = await api("/files");
+      if (admin) fillOwners();
+      render();
+    } catch (e) {
+      $("listWrap").innerHTML = `<p class="empty">${esc(e.message)}</p>`;
+    }
+  }
+
+  function fillOwners() {
+    const sel = $("ownerFilter"), keep = sel.value;
+    const owners = [...new Set(files.map((f) => f.owner))].sort();
+    sel.innerHTML = '<option value="">كل الموظفين</option>' + owners.map((o) => `<option>${esc(o)}</option>`).join("");
+    if (owners.includes(keep)) sel.value = keep;
+  }
+
+  function render() {
+    const q = $("search").value.trim().toLowerCase(), owner = $("ownerFilter").value;
+    const list = files.filter((f) => (!q || f.name.toLowerCase().includes(q)) && (!owner || f.owner === owner));
+    $("countLabel").textContent = files.length ? `(${list.length})` : "";
+    if (!list.length) {
+      $("listWrap").innerHTML = `<p class="empty">${files.length ? "لا توجد ملفات مطابقة." : "لا توجد ملفات بعد."}</p>`;
+      return;
+    }
+    const me = (BasmaAuth.userEmail() || "").toLowerCase();
+    let html = `<table><thead><tr><th>الملف</th>${admin ? "<th>رفعه/رفعته</th>" : ""}<th>الحجم</th><th class="col-date">التاريخ</th><th></th></tr></thead><tbody>`;
+    list.forEach((f) => {
+      const canDelete = admin || f.owner === me;
+      html += `<tr>
+        <td class="name"><i class="ti ${icon(f.name)}"></i>${esc(f.name)}</td>
+        ${admin ? `<td>${esc(f.owner)}</td>` : ""}
+        <td dir="ltr" style="text-align:right">${size(f.size)}</td>
+        <td class="col-date">${new Date(f.uploaded_at).toLocaleDateString("en-GB")}</td>
+        <td>
+          <button class="act dl" data-key="${esc(f.key)}"><i class="ti ti-download"></i> تنزيل</button>
+          ${canDelete ? `<button class="act del" data-key="${esc(f.key)}" data-name="${esc(f.name)}"><i class="ti ti-trash"></i> حذف</button>` : ""}
+        </td></tr>`;
+    });
+    $("listWrap").innerHTML = html + "</tbody></table>";
+    $("listWrap").querySelectorAll(".act.dl").forEach((b) => b.addEventListener("click", () => downloadFile(b.dataset.key)));
+    $("listWrap").querySelectorAll(".act.del").forEach((b) => b.addEventListener("click", () => deleteFile(b.dataset.key, b.dataset.name)));
+  }
+
+  async function downloadFile(key) {
+    showListMsg("");
+    try {
+      const { downloadUrl } = await api("/files/download-url?key=" + encodeURIComponent(key));
+      window.location.href = downloadUrl; // الرابط يفرض التنزيل باسم الملف الأصلي
+    } catch (e) { showListMsg(e.message); }
+  }
+
+  async function deleteFile(key, name) {
+    if (!window.confirm(`حذف الملف "${name}"؟ لا يمكن التراجع.`)) return;
+    showListMsg("");
+    try {
+      await api("/files?key=" + encodeURIComponent(key), { method: "DELETE" });
+      files = files.filter((f) => f.key !== key);
+      if (admin) fillOwners();
+      render();
+    } catch (e) { showListMsg(e.message); }
+  }
+
+  function showListMsg(t) { $("listMsg").innerHTML = t ? `<div class="msg err">${esc(t)}</div>` : ""; }
+
+  function icon(name) {
+    const ext = (name.split(".").pop() || "").toLowerCase();
+    if (ext === "pdf") return "ti-file-type-pdf";
+    if (["jpg", "jpeg", "png", "gif", "webp", "heic"].includes(ext)) return "ti-photo";
+    if (["mp4", "mov", "avi", "webm", "mkv"].includes(ext)) return "ti-movie";
+    if (["mp3", "wav", "m4a", "ogg"].includes(ext)) return "ti-music";
+    if (["xls", "xlsx", "csv"].includes(ext)) return "ti-file-spreadsheet";
+    if (["doc", "docx", "txt", "rtf"].includes(ext)) return "ti-file-text";
+    if (["zip", "rar", "7z"].includes(ext)) return "ti-file-zip";
+    return "ti-file";
+  }
+  function size(b) {
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return (b / 1024).toFixed(0) + " KB";
+    return (b / 1048576).toFixed(1) + " MB";
+  }
+  function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML.replace(/"/g, "&quot;"); }
+</script>
+</body>
+</html>

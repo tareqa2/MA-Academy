@@ -1,0 +1,5 @@
+POOL_ID=us-east-1_BccAvq9hz
+CLIENT_ID=7e3915rnkped867krhkl2e64je
+AWS_REGION=us-east-1
+AUTH_VERSION=v2
+RESOLVE_URL=https://slynp4ogcvdrhl4obc2how6g7e0mhtmq.lambda-url.us-east-1.on.aws/

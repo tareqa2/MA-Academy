@@ -1,0 +1,5 @@
+POOL_ID=us-east-1_1fQ7V1fCr
+CLIENT_ID=7gnm2jpnuu1rvmmo6jhuneuc06
+API_ID=3c55j9og2h
+API_BASE=https://3c55j9og2h.execute-api.us-east-1.amazonaws.com
+FILES_BUCKET=ma-portal-files-701935371429

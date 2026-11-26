@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إنشاء حساب — مركز بسمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --teal:#2A8FC7; --teal2:#74B82C; --coral:#E91E85;
+  --cream:#fdf7ef; --ink:#1c2e2b; --gray:#5c6b68; --border:rgba(42,143,199,.18);
+  --err:#c62828; --ok:#2e7d32;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+}
+.card{
+  background:#fff;border-radius:20px;padding:36px 32px;max-width:440px;width:100%;
+  box-shadow:0 18px 50px rgba(42,143,199,.12);
+}
+.head{text-align:center}
+.badge{
+  width:56px;height:56px;border-radius:14px;margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;
+}
+h1{font-size:20px;font-weight:800;margin-bottom:6px}
+.sub{font-size:13.5px;color:var(--gray);margin-bottom:24px;line-height:1.7}
+.row{display:flex;gap:12px}
+.row .field{flex:1;min-width:0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;
+  font-family:inherit;font-size:15px;background:#fff;color:var(--ink);transition:border-color .2s;
+}
+.field input:focus{outline:none;border-color:var(--teal)}
+.field input.ltr{direction:ltr;text-align:right}
+.field input.bad{border-color:var(--err)}
+.hint{font-size:12px;color:var(--gray);margin-top:4px}
+.btn{
+  width:100%;padding:14px;border-radius:10px;font-weight:700;font-size:15px;font-family:inherit;
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .25s;margin-top:6px;
+}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover:not(:disabled){background:#1f78aa}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-coral:hover:not(:disabled){background:#C4126E}
+.link-btn{background:none;border:none;font-family:inherit;font-size:13px;color:var(--teal);font-weight:700;cursor:pointer;padding:0}
+.msg{display:none;font-size:13.5px;border-radius:10px;padding:10px 14px;margin-bottom:14px;line-height:1.7}
+.msg.err{display:block;background:#fdecea;color:var(--err)}
+.msg.ok{display:block;background:#edf7ee;color:var(--ok)}
+.switch{margin-top:20px;font-size:13.5px;color:var(--gray);text-align:center}
+.switch a{font-weight:700;text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--gray);font-size:13px;text-decoration:none;margin-bottom:18px}
+.step{display:none}
+.step.active{display:block}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-left:44px}
+.pw-toggle{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gray);font-size:19px;cursor:pointer}
+@media (max-width:420px){ .row{flex-direction:column;gap:0} .card{padding:28px 20px} }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <a href="index.html" class="back"><i class="ti ti-arrow-right"></i> العودة للرئيسية</a>
+
+  <!-- الخطوة 1: بيانات الحساب -->
+  <div class="step active" id="stepForm">
+    <div class="head">
+      <div class="badge" style="background:linear-gradient(135deg,var(--coral),#F06BA8)"><i class="ti ti-user-plus"></i></div>
+      <h1>إنشاء حساب جديد</h1>
+      <p class="sub">أنشئوا حسابكم في مركز بسمه لتسجيل ساعات عملكم.</p>
+    </div>
+
+    <div class="msg" id="formMsg"></div>
+
+    <form id="signupForm" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="firstName">الاسم</label>
+          <input id="firstName" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="lastName">العائلة</label>
+          <input id="lastName" autocomplete="family-name" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" class="ltr" autocomplete="email" inputmode="email" required>
+      </div>
+      <div class="field">
+        <label for="idNumber">رقم الهوية</label>
+        <input id="idNumber" class="ltr" inputmode="numeric" maxlength="9" required>
+        <div class="hint">9 أرقام كما في بطاقة الهوية</div>
+      </div>
+      <div class="field">
+        <label for="phone">رقم الهاتف</label>
+        <input id="phone" type="tel" class="ltr" autocomplete="tel" inputmode="tel" placeholder="05X-XXX-XXXX" required>
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <div class="pw-wrap">
+          <input id="password" type="password" class="ltr" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" data-for="password" aria-label="إظهار كلمة المرور"><i class="ti ti-eye"></i></button>
+        </div>
+        <div class="hint">8 أحرف على الأقل، منها رقم واحد على الأقل</div>
+      </div>
+      <div class="field">
+        <label for="password2">تأكيد كلمة المرور</label>
+        <input id="password2" type="password" class="ltr" autocomplete="new-password" required>
+      </div>
+      <button class="btn btn-coral" id="signupBtn" type="submit"><i class="ti ti-user-plus"></i> إنشاء الحساب</button>
+    </form>
+  </div>
+
+  <!-- الخطوة 2: رمز التأكيد من البريد -->
+  <div class="step" id="stepCode">
+    <div class="head">
+      <div class="badge" style="background:linear-gradient(135deg,var(--teal),var(--teal2))"><i class="ti ti-mail-check"></i></div>
+      <h1>تأكيد البريد الإلكتروني</h1>
+      <p class="sub">أرسلنا رمز تأكيد إلى <strong id="codeEmail" dir="ltr"></strong><br>أدخلوه هنا لتفعيل الحساب.</p>
+    </div>
+
+    <div class="msg" id="codeMsg"></div>
+
+    <form id="codeForm" novalidate>
+      <div class="field">
+        <label for="code">رمز التأكيد</label>
+        <input id="code" class="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      </div>
+      <button class="btn btn-teal" id="codeBtn" type="submit"><i class="ti ti-check"></i> تأكيد</button>
+    </form>
+    <p class="switch">لم يصلكم الرمز؟ <button class="link-btn" id="resendBtn">إرسال رمز جديد</button></p>
+  </div>
+
+  <p class="switch">لديكم حساب بالفعل؟ <a href="login.html" style="color:var(--teal)">تسجيل الدخول</a></p>
+</div>
+
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script>
+(function () {
+  const A = window.BasmaAuth;
+  const $ = (id) => document.getElementById(id);
+  let pendingEmail = "";
+
+  function show(stepId) {
+    document.querySelectorAll(".step").forEach((s) => s.classList.toggle("active", s.id === stepId));
+  }
+  function msg(el, text, kind) { el.textContent = text || ""; el.className = "msg" + (text ? " " + kind : ""); }
+  function busy(btn, on) { btn.disabled = on; }
+
+  document.querySelectorAll(".pw-toggle").forEach((b) => b.addEventListener("click", () => {
+    const input = $(b.dataset.for);
+    input.type = input.type === "password" ? "text" : "password";
+    b.innerHTML = input.type === "password" ? '<i class="ti ti-eye"></i>' : '<i class="ti ti-eye-off"></i>';
+  }));
+
+  // جاء من صفحة الدخول بحساب غير مؤكَّد: login.html → register.html?confirm=email
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("confirm")) {
+    pendingEmail = qs.get("confirm");
+    $("codeEmail").textContent = pendingEmail;
+    show("stepCode");
+  }
+
+  $("signupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = {
+      firstName: $("firstName").value.trim(),
+      lastName: $("lastName").value.trim(),
+      email: $("email").value.trim(),
+      idNumber: $("idNumber").value.trim(),
+      phone: $("phone").value.trim(),
+      password: $("password").value
+    };
+    document.querySelectorAll("#signupForm input").forEach((i) => i.classList.remove("bad"));
+
+    const problems = [];
+    const bad = (id, text) => { $(id).classList.add("bad"); problems.push(text); };
+    if (!v.firstName) bad("firstName", "الاسم مطلوب");
+    if (!v.lastName) bad("lastName", "اسم العائلة مطلوب");
+    if (!A.isValidEmail(v.email)) bad("email", "البريد الإلكتروني غير صحيح");
+    if (!A.isValidIsraeliId(v.idNumber)) bad("idNumber", "رقم الهوية غير صحيح");
+    if (!A.isValidPhone(A.normalizePhone(v.phone))) bad("phone", "رقم الهاتف غير صحيح (جوال يبدأ بـ 05)");
+    if (v.password.length < 8 || !/\d/.test(v.password)) bad("password", "كلمة المرور: 8 أحرف على الأقل ومنها رقم");
+    if (v.password !== $("password2").value) bad("password2", "كلمتا المرور غير متطابقتين");
+    if (problems.length) { msg($("formMsg"), problems.join(" · "), "err"); return; }
+
+    busy($("signupBtn"), true);
+    msg($("formMsg"), "");
+    try {
+      await A.signUp(v);
+      pendingEmail = v.email.toLowerCase();
+      $("codeEmail").textContent = pendingEmail;
+      show("stepCode");
+      $("code").focus();
+    } catch (err) {
+      msg($("formMsg"), err.message, "err");
+    } finally {
+      busy($("signupBtn"), false);
+    }
+  });
+
+  $("codeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = $("code").value.trim();
+    if (!/^\d{6}$/.test(code)) { msg($("codeMsg"), "الرمز مكوّن من 6 أرقام.", "err"); return; }
+    busy($("codeBtn"), true);
+    try {
+      await A.confirmSignUp(pendingEmail, code);
+      msg($("codeMsg"), "تم تفعيل الحساب بنجاح! جارٍ تحويلكم لتسجيل الدخول...", "ok");
+      setTimeout(() => { location.href = "login.html?new=1"; }, 1500);
+    } catch (err) {
+      msg($("codeMsg"), err.message, "err");
+      busy($("codeBtn"), false);
+    }
+  });
+
+  $("resendBtn").addEventListener("click", async () => {
+    try {
+      await A.resendCode(pendingEmail);
+      msg($("codeMsg"), "تم إرسال رمز جديد إلى بريدكم.", "ok");
+    } catch (err) {
+      msg($("codeMsg"), err.message, "err");
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جارٍ التحويل... — مركز بسمه</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Cairo',sans-serif;background:#fdf7ef;color:#5c6b68;
+    min-height:100vh;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<p>جارٍ تحويلكم...</p>
+
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script>
+  // صفحة "عبور" فقط: Cognito يعيد التوجيه إلى هنا بعد الدخول، ثم نحوّل المستخدم
+  // إلى صفحته الصحيحة حسب دوره (مرشد أو إدارة).
+  const token = window.BasmaAuth.requireLogin();
+  if (token) {
+    let isAdmin = false;
+    try {
+      const payload = JSON.parse(decodeURIComponent(escape(atob(
+        token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+      ))));
+      const groups = payload["cognito:groups"] || [];
+      isAdmin = Array.isArray(groups) ? groups.includes("admins") : String(groups).includes("admins");
+    } catch (e) {}
+    window.location.href = isAdmin ? "admin.html" : "timesheet.html";
+  }
+</script>
+</body>
+</html>

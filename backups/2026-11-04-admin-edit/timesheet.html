@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل ساعات العمل — مركز بسمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --teal:#2A8FC7; --teal2:#74B82C; --coral:#E91E85;
+  --cream:#fdf7ef; --ink:#1c2e2b; --gray:#5c6b68; --border:rgba(42,143,199,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink)}
+nav{
+  background:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 2px 14px rgba(42,143,199,.08);position:sticky;top:0;z-index:10;
+}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-width:0}
+.nav-logo .badge{
+  width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;
+}
+.nav-logo strong{font-size:15px;font-weight:800;display:block}
+.nav-logo span.who{font-size:12px;color:var(--gray)}
+.logout-btn{
+  padding:9px 16px;border-radius:8px;border:1.5px solid var(--coral);color:var(--coral);
+  background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit;flex-shrink:0;
+}
+.logout-btn:hover{background:rgba(233,30,133,.08)}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 60px}
+.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(42,143,199,.07);margin-bottom:22px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.card h2 i{color:var(--teal)}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.grid .span2{grid-column:span 2}
+.field label{display:block;font-size:12.5px;color:var(--gray);margin-bottom:6px;font-weight:700}
+.field input,.field textarea,.field select{
+  width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:9px;
+  font-family:inherit;font-size:14px;color:var(--ink);background:#fff;
+}
+.field textarea{min-height:150px;resize:vertical;line-height:1.8}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--teal)}
+.hours-box{
+  display:flex;align-items:center;justify-content:center;height:46px;border-radius:9px;
+  background:rgba(42,143,199,.08);color:var(--teal);font-weight:800;font-size:15px;
+}
+.report-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.report-head label{margin:0}
+.counter{font-size:11.5px;color:var(--gray)}
+.ghost-btn{
+  padding:8px 14px;border-radius:8px;border:1.5px solid var(--teal);color:var(--teal);background:#fff;
+  font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.ghost-btn:hover{background:rgba(42,143,199,.06)}
+
+.files{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.file-box{border:1.5px dashed var(--border);border-radius:10px;padding:12px}
+.file-box label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--gray);margin-bottom:8px}
+.file-box input{font-size:12.5px;width:100%}
+
+.submit-btn{
+  background:var(--teal);color:#fff;border:none;padding:12px 26px;border-radius:9px;font-family:inherit;
+  font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+}
+.submit-btn:hover{background:#1f78aa}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+.msg{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px}
+.msg.ok{background:rgba(42,143,199,.08);color:var(--teal)}
+.msg.err{background:rgba(220,60,60,.08);color:#c23b3b}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.toolbar .month-field{display:flex;align-items:center;gap:10px}
+.toolbar input[type=month]{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.total-pill{background:rgba(42,143,199,.09);color:var(--teal);font-weight:800;font-size:14px;padding:8px 16px;border-radius:20px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+th{text-align:right;color:var(--gray);font-weight:700;font-size:12.5px;padding:10px 8px;border-bottom:2px solid var(--border)}
+td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+.file-link{color:var(--coral);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;white-space:nowrap}
+.report-cell{max-width:240px;color:var(--gray);font-size:12.5px}
+.report-cell details summary{cursor:pointer;color:var(--teal);font-weight:700}
+.report-cell details p{white-space:pre-wrap;margin-top:6px;color:var(--ink)}
+.empty{text-align:center;color:var(--gray);padding:30px;font-size:13.5px}
+#loading{text-align:center;padding:80px 24px;color:var(--gray)}
+
+@media (max-width:720px){
+  .grid{grid-template-columns:1fr 1fr}
+  .files{grid-template-columns:1fr}
+  nav{padding:12px 16px}
+  .nav-logo strong{font-size:14px}
+  .card{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading"><p>جارٍ التحقق من الحساب...</p></div>
+
+<div id="app" style="display:none">
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <span class="badge"><i class="ti ti-flower"></i></span>
+      <span><strong>مركز بسمه — تسجيل الساعات</strong><span class="who" id="who"></span></span>
+    </a>
+    <div style="display:flex;gap:8px;flex-shrink:0">
+      <a href="files.html" class="logout-btn" style="border-color:var(--teal);color:var(--teal);text-decoration:none"><i class="ti ti-folder"></i> الملفات</a>
+      <button class="logout-btn" id="logoutBtn"><i class="ti ti-logout"></i> خروج</button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <div class="card">
+      <h2><i class="ti ti-clock-plus"></i> تسجيل يوم عمل جديد</h2>
+      <form id="entryForm" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="fDate">التاريخ</label>
+            <input type="date" id="fDate" required>
+          </div>
+          <div class="field">
+            <label for="fStart">ساعة البداية</label>
+            <select id="fStart" required></select>
+          </div>
+          <div class="field">
+            <label for="fEnd">ساعة النهاية</label>
+            <select id="fEnd" required></select>
+          </div>
+          <div class="field">
+            <label>عدد الساعات</label>
+            <div class="hours-box" id="hoursBox">—</div>
+          </div>
+          <div class="field span2">
+            <label for="fSchool">اسم المدرسة</label>
+            <input type="text" id="fSchool" maxlength="200" required placeholder="اكتبوا للبحث أو اختاروا من القائمة">
+          </div>
+          <div class="field span2">
+            <label for="fGroup">الصف / الطالب / المجموعة</label>
+            <input type="text" id="fGroup" maxlength="200" placeholder="مثال: صف ب2، أو مجموعة المهارات الاجتماعية" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="report-head">
+            <label for="fReport">تقرير الجلسة</label>
+          </div>
+          <textarea id="fReport" maxlength="8000" placeholder="اكتبوا ما حدث في الجلسة: الأهداف، الفعاليات، تجاوب الطلاب، الصعوبات، وما تخططون له..."></textarea>
+          <div class="counter"><span id="charCount">0</span> / 8000</div>
+        </div>
+
+        <div class="files">
+          <div class="file-box">
+            <label for="fInvoice"><i class="ti ti-receipt"></i> الفاتورة (اختياري)</label>
+            <input type="file" id="fInvoice">
+          </div>
+          <div class="file-box">
+            <label for="fHoursReport"><i class="ti ti-file-spreadsheet"></i> تقرير الساعات (اختياري)</label>
+            <input type="file" id="fHoursReport">
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn"><i class="ti ti-device-floppy"></i> حفظ التسجيل</button>
+        <div id="formMsg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2><i class="ti ti-list-details"></i> تسجيلاتي</h2>
+      <div class="toolbar">
+        <div class="month-field">
+          <label for="monthPicker" style="font-size:12.5px;color:var(--gray);font-weight:700">الشهر:</label>
+          <input type="month" id="monthPicker">
+        </div>
+        <div class="tools">
+          <span class="total-pill" id="totalPill">0 ساعة</span>
+          <button class="ghost-btn" id="printBtn"><i class="ti ti-printer"></i> تقرير ساعات شهري (PDF)</button>
+          <button class="ghost-btn" id="exportBtn"><i class="ti ti-download"></i> Excel (CSV)</button>
+        </div>
+      </div>
+      <div id="tableWrap" class="table-wrap"><p class="empty">جارٍ التحميل...</p></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script src="js/api-config.js"></script>
+<script src="js/timesheet.js"></script>
+<script src="js/schools.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const token = window.BasmaAuth.requireLogin();
+  let currentEntries = [];
+
+  if (token) {
+    $("loading").style.display = "none";
+    $("app").style.display = "block";
+    $("who").textContent = BasmaAuth.userName() || BasmaAuth.userEmail();
+    BasmaSchools.attachSchoolPicker($("fSchool"), () => currentEntries.map((e) => e.school));
+    BasmaTimesheet.fillTimeSelect($("fStart"), "البداية");
+    BasmaTimesheet.fillTimeSelect($("fEnd"), "النهاية");
+    $("monthPicker").value = BasmaTimesheet.currentMonth();
+    $("fDate").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    loadEntries();
+  }
+
+  $("logoutBtn").addEventListener("click", () => window.BasmaAuth.logout());
+  $("monthPicker").addEventListener("change", loadEntries);
+  $("exportBtn").addEventListener("click", () => BasmaTimesheet.exportCsv(currentEntries, { month: $("monthPicker").value }));
+  $("printBtn").addEventListener("click", () => BasmaTimesheet.printMonthlyReport(currentEntries, {
+    month: $("monthPicker").value, name: BasmaAuth.userName(), email: BasmaAuth.userEmail()
+  }));
+
+  // عدد الساعات يُحسب تلقائيًا من البداية والنهاية
+  function updateHours() {
+    const h = BasmaTimesheet.hoursBetween($("fStart").value, $("fEnd").value);
+    $("hoursBox").textContent = h ? h.toFixed(2) + " ساعة" : "—";
+  }
+  $("fStart").addEventListener("change", updateHours);
+  $("fEnd").addEventListener("change", updateHours);
+  $("fReport").addEventListener("input", () => { $("charCount").textContent = $("fReport").value.length; });
+
+  // ---------- الحفظ ----------
+  $("entryForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const entry = {
+      date: $("fDate").value,
+      startTime: $("fStart").value,
+      endTime: $("fEnd").value,
+      school: $("fSchool").value.trim(),
+      group: $("fGroup").value.trim(),
+      report: $("fReport").value.trim(),
+    };
+    const pickedFiles = [$("fInvoice").files[0], $("fHoursReport").files[0]].filter(Boolean);
+    const hoursEmpty = !entry.startTime && !entry.endTime && !entry.school && !entry.group && !entry.report;
+    // ملفات فقط بدون بيانات ساعات ← تُرفع لقسم "الملفات" بدون إنشاء تسجيل
+    if (hoursEmpty && pickedFiles.length) {
+      const btn = $("submitBtn");
+      btn.disabled = true;
+      showMsg("جارٍ رفع الملفات...", "ok");
+      try {
+        for (const f of pickedFiles) await BasmaTimesheet.uploadStandalone(f);
+        $("fInvoice").value = ""; $("fHoursReport").value = "";
+        $("formMsg").innerHTML = `<div class="msg ok">تم رفع ${pickedFiles.length === 1 ? "الملف" : "الملفات"} بدون تسجيل ساعات — تجدونها في <a href="files.html" style="color:inherit;font-weight:800">صفحة الملفات</a>.</div>`;
+      } catch (e) {
+        showMsg(e.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+    if (!entry.date || !entry.startTime || !entry.endTime || !entry.school || !entry.group) {
+      showMsg("يرجى تعبئة التاريخ، ساعة البداية والنهاية، المدرسة، والصف/الطالب/المجموعة. (لرفع ملفات فقط بدون ساعات، اتركوا هذه الحقول فارغة.)", "err"); return;
+    }
+    if (!BasmaTimesheet.hoursBetween(entry.startTime, entry.endTime)) {
+      showMsg("ساعة النهاية يجب أن تكون بعد ساعة البداية.", "err"); return;
+    }
+    const btn = $("submitBtn");
+    btn.disabled = true;
+    showMsg("جارٍ الحفظ...", "ok");
+    try {
+      entry.invoiceKey = await BasmaTimesheet.uploadIfAny($("fInvoice").files[0]);
+      entry.hoursReportKey = await BasmaTimesheet.uploadIfAny($("fHoursReport").files[0]);
+      const res = await BasmaTimesheet.createEntry(entry);
+      showMsg(`تم حفظ التسجيل بنجاح (${Number(res.hours).toFixed(2)} ساعة).`, "ok");
+      const keepDate = $("fDate").value;
+      $("entryForm").reset();
+      $("fDate").value = keepDate;
+      updateHours();
+      $("charCount").textContent = "0";
+      if (keepDate.slice(0, 7) === $("monthPicker").value) loadEntries();
+    } catch (e) {
+      showMsg(e.message, "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function showMsg(text, kind) {
+    $("formMsg").innerHTML = text ? `<div class="msg ${kind}">${escapeHtml(text)}</div>` : "";
+  }
+
+  // ---------- القائمة ----------
+  async function loadEntries() {
+    const wrap = $("tableWrap");
+    wrap.innerHTML = '<p class="empty">جارٍ التحميل...</p>';
+    try {
+      currentEntries = await BasmaTimesheet.fetchEntries($("monthPicker").value);
+      renderTable(currentEntries);
+      $("totalPill").textContent = BasmaTimesheet.totalHours(currentEntries).toFixed(2) + " ساعة";
+    } catch (e) {
+      wrap.innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
+    }
+  }
+
+  function fileLinks(e) {
+    const links = [];
+    if (e.invoice_key) links.push(`<a href="#" class="file-link" data-id="${e.id}" data-type="invoice"><i class="ti ti-receipt"></i> فاتورة</a>`);
+    if (e.hours_report_key) links.push(`<a href="#" class="file-link" data-id="${e.id}" data-type="hours_report"><i class="ti ti-file-spreadsheet"></i> تقرير ساعات</a>`);
+    if (e.file_key) links.push(`<a href="#" class="file-link" data-id="${e.id}" data-type="file"><i class="ti ti-paperclip"></i> ملف</a>`);
+    return links.length ? links.join("<br>") : "—";
+  }
+
+  function renderTable(entries) {
+    const wrap = $("tableWrap");
+    if (!entries.length) { wrap.innerHTML = '<p class="empty">لا توجد تسجيلات لهذا الشهر بعد.</p>'; return; }
+    let html = "<table><thead><tr><th>التاريخ</th><th>الوقت</th><th>الساعات</th><th>المدرسة</th><th>الصف/الطالب/المجموعة</th><th>التقرير</th><th>الملفات</th></tr></thead><tbody>";
+    entries.forEach((e) => {
+      html += `<tr>
+        <td>${escapeHtml(e.date)}</td>
+        <td dir="ltr" style="text-align:right">${e.start_time ? escapeHtml(e.start_time + "–" + e.end_time) : "—"}</td>
+        <td>${Number(e.hours).toFixed(2)}</td>
+        <td>${escapeHtml(e.school)}</td>
+        <td>${escapeHtml(e.group || "—")}</td>
+        <td class="report-cell">${e.report ? `<details><summary>عرض</summary><p>${escapeHtml(e.report)}</p></details>` : "—"}</td>
+        <td>${fileLinks(e)}</td>
+      </tr>`;
+    });
+    wrap.innerHTML = html + "</tbody></table>";
+    wrap.querySelectorAll(".file-link").forEach((a) => a.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      try {
+        const { downloadUrl } = await BasmaTimesheet.requestDownloadUrl(a.dataset.id, a.dataset.type);
+        window.open(downloadUrl, "_blank");
+      } catch (err) {
+        showMsg(err.message, "err");
+      }
+    }));
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement("div");
+    d.textContent = s ?? "";
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>

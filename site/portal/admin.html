@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>لوحة الإدارة — أكاديمية منى القاسم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/portal.css">
+<style>
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.stat{background:#fff;border-radius:12px;padding:12px 14px;border-right:4px solid var(--gold);cursor:pointer}
+.stat .v{font-size:22px;font-weight:800;color:var(--navy)} .stat .l{font-size:12px;color:var(--gray)}
+.stat.on{background:var(--gold-soft)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar input[type=search]{flex:1;min-width:200px}
+#leadTbl table{min-width:1200px}
+#leadTbl td{font-size:13px;vertical-align:top}
+#leadTbl tr.contacted td{background:#fbfaf6}
+#leadTbl textarea{width:200px;min-height:36px;padding:5px 7px;font-size:12.5px;resize:vertical}
+#leadTbl select{padding:4px 6px}
+select.full{border-color:var(--green);color:var(--green);font-weight:700}
+select.partial{border-color:var(--gold);color:var(--amber);font-weight:700}
+.wa{display:inline-block;margin:0 6px;font-size:11px;background:#25d366;color:#fff!important;border-radius:5px;padding:0 6px;text-decoration:none}
+.saved{font-size:11px;color:var(--gray);display:block;margin-top:2px}
+.saved.ok{color:var(--green)} .saved.err{color:var(--red)}
+.edited{color:var(--gold);font-size:11px}
+td input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav id="topbar"></nav>
+<main class="wrap">
+  <h1 class="page">لوحة الإدارة</h1>
+  <p class="lead">التسجيلات من الموقع، الدورات، وحسابات الطاقم والطلاب.</p>
+  <div class="tabs" id="tabs">
+    <button data-k="leads">التسجيلات</button>
+    <button data-k="courses">الدورات</button>
+    <button data-k="users">المستخدمون</button>
+  </div>
+
+  <!-- ========== التسجيلات ========== -->
+  <section id="p-leads" class="hidden">
+    <div class="stats">
+      <div class="stat" data-f="all"><div class="v" id="sAll">0</div><div class="l">كل التسجيلات</div></div>
+      <div class="stat" data-f="new"><div class="v" id="sNew">0</div><div class="l">لم يُتواصَل معهم</div></div>
+      <div class="stat" data-f="contacted"><div class="v" id="sCont">0</div><div class="l">تم التواصل</div></div>
+      <div class="stat" data-f="paid"><div class="v" id="sPaid">0</div><div class="l">دفعوا</div></div>
+      <div class="stat" data-f="student"><div class="v" id="sStud">0</div><div class="l">صاروا طلابًا</div></div>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="بحث بالاسم، الهاتف، البلد، الملاحظات...">
+      <select id="fDiploma"><option value="">كل الدبلومات</option></select>
+      <select id="fStatus">
+        <option value="all">كل الحالات</option><option value="new">لم يُتواصَل معهم</option><option value="contacted">تم التواصل</option>
+        <option value="paid">دفعوا</option><option value="unpaid">تم التواصل ولم يدفعوا</option><option value="student">صاروا طلابًا</option>
+      </select>
+      <button class="btn ghost" id="leadsRefresh">تحديث</button>
+      <button class="btn gold" id="leadsExport">تنزيل Excel (CSV)</button>
+    </div>
+    <div class="muted" id="leadCount" style="margin-bottom:6px"></div>
+    <div class="card" style="padding:0;overflow:hidden"><div class="tbl" id="leadTbl"></div></div>
+  </section>
+
+  <!-- ========== الدورات ========== -->
+  <section id="p-courses" class="hidden">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <span class="muted">كل دورة = فوج له أستاذ وطلاب ولقاءات. اضغطوا على دورة لإدارة الحضور والعلامات والمواد.</span>
+      <button class="btn gold" id="newCourse">+ دورة جديدة</button>
+    </div>
+    <div class="grid" id="courseGrid"></div>
+  </section>
+
+  <!-- ========== المستخدمون ========== -->
+  <section id="p-users" class="hidden">
+    <div class="card">
+      <h2>المستخدمون <button class="btn sm gold" id="newUser">+ حساب جديد</button></h2>
+      <div class="toolbar"><input type="search" id="uq" placeholder="بحث..."><select id="uRole"><option value="">كل الأدوار</option><option value="admin">الإدارة</option><option value="teacher">الأساتذة</option><option value="student">الطلاب</option></select></div>
+      <div class="tbl" id="userTbl"></div>
+      <p class="muted" style="margin-top:10px">عند إنشاء حساب يصل للشخص بريد فيه كلمة مرور مؤقتة صالحة 7 أيام. إذا انتهت قبل أن يدخل، اضغطوا "إعادة إرسال".</p>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script src="js/portal-config.js"></script>
+<script src="js/portal.js"></script>
+<script>
+const { api, esc, fmtDate, fmtTs, toast } = Portal;
+const $ = (id) => document.getElementById(id);
+const PAID = { "": "—", none: "لم يدفع", partial: "دفع جزئي", full: "دفع كامل" };
+const STATUS = { CONFIRMED: ["فعّال", "green"], FORCE_CHANGE_PASSWORD: ["لم يدخل بعد", ""], RESET_REQUIRED: ["يجب تغيير كلمة المرور", ""], UNCONFIRMED: ["غير مؤكد", "gray"] };
+let P, leads = [], courses = [], users = [], loaded = {};
+
+function modal(html) { $("modalBox").innerHTML = html; $("modal").classList.remove("hidden"); }
+function closeModal() { $("modal").classList.add("hidden"); }
+$("modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
+async function busy(btn, fn) { if (btn) btn.disabled = true; try { await fn(); } catch (e) { toast(e.message, true); } finally { if (btn) btn.disabled = false; } }
+
+// ---------- التبويبات ----------
+function openTab(k) {
+  if (!["leads", "courses", "users"].includes(k)) k = "leads";
+  history.replaceState(null, "", "#" + k);
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  ["leads", "courses", "users"].forEach((x) => $("p-" + x).classList.toggle("hidden", x !== k));
+  if (!loaded[k]) { loaded[k] = true; ({ leads: loadLeads, courses: loadCourses, users: loadUsers })[k](); }
+}
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => openTab(b.dataset.k));
+
+// ======================================================================
+// التسجيلات
+// ======================================================================
+const val = (l, f) => (l.edits && l.edits[f]) || (l[f] === "—" ? "" : l[f]) || (f === "fullName" ? [l.firstName, l.lastName].filter(Boolean).join(" ") : "");
+const isPaid = (l) => l.paid === "full" || l.paid === "partial";
+const waNum = (p) => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("972")) d = d.slice(3); d = d.replace(/^0/, ""); return d.length === 9 ? "972" + d : ""; };
+const leadDate = (ts) => { if (!ts) return ""; const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(ts) ? ts : ts + "Z"); return isNaN(d) ? esc(ts) : fmtTs(d / 1000); };
+
+async function loadLeads() {
+  $("leadsRefresh").disabled = true;
+  try {
+    leads = (await api("GET", "/leads")).leads;
+    if (!courses.length) courses = (await api("GET", "/courses")).courses;
+    const cur = $("fDiploma").value;
+    $("fDiploma").innerHTML = '<option value="">كل الدبلومات</option>' + [...new Set(leads.map((l) => val(l, "diploma")).filter(Boolean))].sort()
+      .map((d) => `<option ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join("");
+    renderLeads();
+  } catch (e) { $("leadCount").textContent = "تعذّر التحميل: " + e.message; }
+  finally { $("leadsRefresh").disabled = false; }
+}
+
+function leadFilter() {
+  const q = $("q").value.trim().toLowerCase(), dip = $("fDiploma").value, st = $("fStatus").value;
+  return leads.filter((l) => {
+    if (dip && val(l, "diploma") !== dip) return false;
+    if (st === "new" && l.contacted) return false;
+    if (st === "contacted" && !l.contacted) return false;
+    if (st === "paid" && !isPaid(l)) return false;
+    if (st === "unpaid" && (!l.contacted || isPaid(l))) return false;
+    if (st === "student" && !l.studentEmail) return false;
+    return !q || [val(l, "fullName"), val(l, "phone"), val(l, "city"), val(l, "diploma"), val(l, "email"), l.notes].join(" ").toLowerCase().includes(q);
+  });
+}
+
+function renderLeads() {
+  const act = leads;
+  $("sAll").textContent = act.length; $("sNew").textContent = act.filter((l) => !l.contacted).length;
+  $("sCont").textContent = act.filter((l) => l.contacted).length; $("sPaid").textContent = act.filter(isPaid).length;
+  $("sStud").textContent = act.filter((l) => l.studentEmail).length;
+  document.querySelectorAll(".stat").forEach((s) => s.classList.toggle("on", s.dataset.f === $("fStatus").value));
+  const list = leadFilter();
+  $("leadCount").textContent = `يظهر ${list.length} من ${leads.length}`;
+  const ed = (l, f) => l.edits && l.edits[f] ? '<span class="edited" title="عُدّل يدويًا"> ✎</span>' : "";
+  $("leadTbl").innerHTML = !list.length ? '<div class="empty">لا توجد تسجيلات مطابقة</div>' : `<table>
+    <tr><th>التاريخ</th><th>الاسم</th><th>الهاتف</th><th>البلد</th><th>الدبلوم</th><th>الصفة</th><th class="c">تم التواصل</th><th>دفع القسط</th><th>ملاحظات</th><th></th></tr>
+    ${list.map((l) => { const ph = val(l, "phone"), wa = waNum(ph); return `
+    <tr data-id="${esc(l.id)}" class="${l.contacted ? "contacted" : ""}">
+      <td class="muted" style="white-space:nowrap">${leadDate(l.timestamp)}</td>
+      <td><b>${esc(val(l, "fullName"))}</b>${ed(l, "fullName")}${l.studentEmail ? '<br><span class="pill green">طالب/ة ✓</span>' : ""}<div class="muted" dir="ltr" style="text-align:right">${esc(val(l, "email"))}</div></td>
+      <td dir="ltr" style="text-align:right;white-space:nowrap"><a href="tel:${esc(ph)}">${esc(ph)}</a>${wa ? `<a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>` : ""}${ed(l, "phone")}</td>
+      <td>${esc(val(l, "city"))}</td><td style="max-width:180px">${esc(val(l, "diploma"))}</td><td style="max-width:130px">${esc(val(l, "role"))}</td>
+      <td class="c"><input type="checkbox" data-f="contacted" ${l.contacted ? "checked" : ""}></td>
+      <td><select data-f="paid" class="${esc(l.paid)}">${Object.entries(PAID).map(([k, t]) => `<option value="${k}" ${l.paid === k ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+      <td><textarea data-f="notes" placeholder="ملاحظة...">${esc(l.draft ?? l.notes)}</textarea><span class="saved">${l.updatedBy ? esc(l.updatedBy.split("@")[0]) + " · " + fmtTs(l.updatedAt).split(",")[0] : ""}</span></td>
+      <td style="white-space:nowrap">${l.studentEmail ? "" : '<button class="btn sm gold" data-act="convert">تحويل لطالب</button><br>'}
+        <button class="btn sm ghost" data-act="edit" style="margin-top:4px">تعديل</button></td>
+    </tr>`; }).join("")}</table>`;
+}
+
+const leadById = (id) => leads.find((l) => String(l.id) === id);
+async function saveLead(id, patch, row) {
+  const l = leadById(id), lab = row && row.querySelector(".saved");
+  if (lab) { lab.className = "saved"; lab.textContent = "جارٍ الحفظ..."; }
+  try { const r = await api("PUT", "/leads/" + encodeURIComponent(id), patch); Object.assign(l, patch, { updatedBy: r.updatedBy, updatedAt: r.updatedAt });
+    if (lab) { lab.className = "saved ok"; lab.textContent = "✓ حُفظ"; } return true; }
+  catch (e) { if (lab) { lab.className = "saved err"; lab.textContent = "✗ " + e.message; } return false; }
+}
+$("leadTbl").addEventListener("change", async (e) => {
+  const el = e.target, row = el.closest("tr"); if (!row || !el.dataset.f || el.dataset.f === "notes") return;
+  const v = el.type === "checkbox" ? el.checked : el.value;
+  if (await saveLead(row.dataset.id, { [el.dataset.f]: v }, row)) renderLeads(); else loadLeads();
+});
+$("leadTbl").addEventListener("input", (e) => { const r = e.target.closest("tr"); if (r && e.target.dataset.f === "notes") leadById(r.dataset.id).draft = e.target.value; });
+$("leadTbl").addEventListener("focusout", (e) => {
+  const el = e.target, row = el.closest("tr"); if (!row || el.dataset.f !== "notes") return;
+  const l = leadById(row.dataset.id); if ((l.notes || "") === el.value) return;
+  saveLead(row.dataset.id, { notes: el.value }, row).then((ok) => ok && delete l.draft);
+});
+$("leadTbl").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const l = leadById(b.closest("tr").dataset.id);
+  if (b.dataset.act === "edit") editLead(l);
+  if (b.dataset.act === "convert") convertLead(l);
+
+});
+
+function editLead(l) {
+  const F = [["fullName", "الاسم الكامل"], ["phone", "الهاتف"], ["email", "البريد الإلكتروني"], ["city", "البلد"], ["diploma", "الدبلوم"], ["role", "الصفة المهنية"]];
+  modal(`<h3>تعديل بيانات التسجيل</h3>${F.map(([f, t]) => `<div class="field"><label>${t}</label><input data-f="${f}" value="${esc(val(l, f))}"></div>`).join("")}
+    <div class="acts"><button class="btn" id="eS">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>
+      <button class="btn danger" id="eDel" style="margin-right:auto">حذف التسجيل</button></div>`);
+  $("eDel").onclick = (e) => {
+    const extra = l.studentEmail ? `\n\nحساب الطالب ${l.studentEmail} لن يُحذف (يُحذف من تبويب المستخدمين).` : "";
+    if (!confirm(`حذف تسجيل "${val(l, "fullName")}" نهائيًا؟${extra}`)) return;
+    busy(e.target, async () => { await api("DELETE", "/leads/" + encodeURIComponent(l.id)); leads = leads.filter((x) => x !== l); closeModal(); renderLeads(); toast("حُذف التسجيل"); });
+  };
+  $("eS").onclick = (e) => busy(e.target, async () => {
+    const edits = {};
+    $("modalBox").querySelectorAll("input").forEach((i) => { const f = i.dataset.f, orig = val({ ...l, edits: {} }, f); if (i.value.trim() && i.value.trim() !== orig) edits[f] = i.value.trim(); });
+    if (await saveLead(String(l.id), { edits })) { closeModal(); renderLeads(); }
+  });
+}
+
+function convertLead(l) {
+  modal(`<h3>تحويل إلى طالب/ة</h3>
+    <p class="muted" style="margin-bottom:12px">سيُنشأ حساب في البوابة ويصل للطالب/ة بريد فيه كلمة مرور مؤقتة.</p>
+    <div class="field"><label>الاسم</label><input id="cN" value="${esc(val(l, "fullName"))}"></div>
+    <div class="field"><label>البريد الإلكتروني *</label><input id="cE" type="email" dir="ltr" value="${esc(val(l, "email"))}"></div>
+    <div class="field"><label>الهاتف</label><input id="cP" dir="ltr" value="${esc(val(l, "phone"))}"></div>
+    <div class="field"><label>تسجيل في دورة (اختياري)</label><select id="cC"><option value="">— لاحقًا —</option>
+      ${courses.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
+    <div class="acts"><button class="btn gold" id="cS">إنشاء الحساب</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+  $("cS").onclick = (e) => busy(e.target, async () => {
+    const r = await api("POST", `/leads/${encodeURIComponent(l.id)}/convert`, { name: $("cN").value, email: $("cE").value, phone: $("cP").value, courseId: $("cC").value });
+    closeModal(); toast(r.created ? "✓ أُنشئ الحساب وأُرسل البريد إلى " + r.email : "✓ الحساب موجود مسبقًا — أُضيف كطالب"); loaded.users = false; await loadLeads();
+  });
+}
+
+["q", "fDiploma", "fStatus"].forEach((id) => $(id).addEventListener("input", renderLeads));
+document.querySelectorAll(".stat").forEach((s) => s.onclick = () => { $("fStatus").value = s.dataset.f; renderLeads(); });
+$("leadsRefresh").onclick = loadLeads;
+$("leadsExport").onclick = () => {
+  const cell = (v) => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = [["التاريخ", "الاسم", "الهاتف", "البريد", "البلد", "الدبلوم", "الصفة", "تم التواصل", "الدفع", "ملاحظات", "حساب طالب"]]
+    .concat(leadFilter().map((l) => [leadDate(l.timestamp), val(l, "fullName"), val(l, "phone"), val(l, "email"), val(l, "city"), val(l, "diploma"), val(l, "role"),
+      l.contacted ? "نعم" : "لا", PAID[l.paid || ""], l.notes, l.studentEmail || ""]));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = `academy-leads-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+};
+window.addEventListener("beforeunload", (e) => { if (leads.some((l) => l.draft !== undefined && l.draft !== (l.notes || ""))) { e.preventDefault(); e.returnValue = ""; } });
+
+// ======================================================================
+// الدورات
+// ======================================================================
+async function loadCourses() {
+  try {
+    courses = (await api("GET", "/courses")).courses;
+    $("courseGrid").innerHTML = courses.length ? courses.map((c) => `
+      <div class="course-card">
+        <a href="course.html?id=${c.id}" style="text-decoration:none;color:inherit;display:block">
+          <h3>${esc(c.name)}</h3><div class="meta">${esc(c.diploma)}</div>
+          <div class="meta" style="margin-top:8px">${c.startDate ? "📅 " + fmtDate(c.startDate) + (c.endDate ? " – " + fmtDate(c.endDate) : "") + "<br>" : ""}
+            ${c.schedule ? "🕒 " + esc(c.schedule) + "<br>" : ""}👩‍🏫 ${c.teachers.length ? c.teachers.map(esc).join("، ") : '<span style="color:var(--red)">لا يوجد أستاذ بعد</span>'}<br>🎓 ${c.students} طالب/ة</div>
+        </a>
+        <div class="row" style="margin-top:12px;gap:6px"><a class="btn sm" href="course.html?id=${c.id}">فتح</a>
+          <button class="btn sm ghost" data-ce="${c.id}">تعديل</button><button class="btn sm danger" data-cd="${c.id}">حذف</button></div>
+      </div>`).join("") : `<div class="card empty" style="grid-column:1/-1">لا توجد دورات بعد — أنشئوا الدورة الأولى.</div>`;
+    document.querySelectorAll("[data-ce]").forEach((b) => b.onclick = () => courseForm(courses.find((c) => c.id === b.dataset.ce)));
+    document.querySelectorAll("[data-cd]").forEach((b) => b.onclick = () => {
+      const c = courses.find((x) => x.id === b.dataset.cd);
+      if (prompt(`سيُحذف "${c.name}" مع كل الحضور والعلامات والملفات فيه نهائيًا.\nللتأكيد اكتبوا: حذف`) === "حذف")
+        busy(b, async () => { await api("DELETE", "/courses/" + c.id); toast("حُذفت الدورة"); await loadCourses(); });
+    });
+  } catch (e) { $("courseGrid").innerHTML = `<div class="card empty">تعذّر التحميل: ${esc(e.message)}</div>`; }
+}
+
+function courseForm(c) {
+  modal(`<h3>${c ? "تعديل الدورة" : "دورة جديدة"}</h3>
+    <div class="field"><label>اسم الدورة / الفوج *</label><input id="fN" value="${c ? esc(c.name) : ""}" placeholder="مثلًا: الطبخ كأداة تعليمية — فوج كانون الثاني 2027"></div>
+    <div class="field"><label>الدبلوم</label><input id="fD" value="${c ? esc(c.diploma) : ""}"></div>
+    <div class="row"><div class="field"><label>تاريخ البداية</label><input type="date" id="fS" value="${c ? c.startDate : ""}"></div>
+      <div class="field"><label>تاريخ النهاية</label><input type="date" id="fE" value="${c ? c.endDate : ""}"></div></div>
+    <div class="field"><label>موعد اللقاءات</label><input id="fW" value="${c ? esc(c.schedule) : ""}" placeholder="مثلًا: كل ثلاثاء 17:00–20:00"></div>
+    ${c ? "" : '<p class="muted">بعد الإنشاء، افتحوا الدورة ← تبويب "الطلاب" لإضافة الأستاذ والطلاب.</p>'}
+    <div class="acts"><button class="btn" id="fSave">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+  $("fSave").onclick = (e) => busy(e.target, async () => {
+    const body = { name: $("fN").value, diploma: $("fD").value, startDate: $("fS").value, endDate: $("fE").value, schedule: $("fW").value };
+    if (c) await api("PUT", "/courses/" + c.id, body); else await api("POST", "/courses", body);
+    closeModal(); await loadCourses();
+  });
+}
+$("newCourse").onclick = () => courseForm();
+
+// ======================================================================
+// المستخدمون
+// ======================================================================
+async function loadUsers() {
+  try { users = (await api("GET", "/users")).users; renderUsers(); }
+  catch (e) { $("userTbl").innerHTML = `<div class="empty">تعذّر التحميل: ${esc(e.message)}</div>`; }
+}
+function renderUsers() {
+  const q = $("uq").value.trim().toLowerCase(), r = $("uRole").value;
+  const list = users.filter((u) => (!r || u.roles.includes(r)) && (!q || (u.name + " " + u.email + " " + u.phone).toLowerCase().includes(q)));
+  $("userTbl").innerHTML = !list.length ? '<div class="empty">لا يوجد مستخدمون</div>' : `<table>
+    <tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th></th></tr>
+    ${list.map((u) => { const s = STATUS[u.status] || [u.status, "gray"]; return `<tr>
+      <td><b>${esc(u.name || "—")}</b></td><td dir="ltr" style="text-align:right">${esc(u.email)}</td><td dir="ltr" style="text-align:right">${esc((u.phone || "").replace("+972", "0"))}</td>
+      <td>${u.roles.map((x) => `<span class="pill ${x === "admin" ? "red" : x === "teacher" ? "blue" : ""}">${Portal.ROLE_NAMES[x]}</span>`).join(" ")}</td>
+      <td><span class="pill ${s[1]}">${s[0]}</span></td>
+      <td style="white-space:nowrap">${u.status === "FORCE_CHANGE_PASSWORD" ? `<button class="btn sm ghost" data-ur="${esc(u.email)}">إعادة إرسال</button> ` : ""}
+        <button class="btn sm ghost" data-uro="${esc(u.email)}">الأدوار</button>
+        ${u.email !== P.email ? `<button class="btn sm danger" data-ud="${esc(u.email)}">حذف</button>` : ""}</td></tr>`; }).join("")}</table>`;
+  document.querySelectorAll("[data-ur]").forEach((b) => b.onclick = () => busy(b, async () => { await api("POST", `/users/${encodeURIComponent(b.dataset.ur)}/resend`); toast("✓ أُعيد إرسال البريد"); }));
+  document.querySelectorAll("[data-ud]").forEach((b) => b.onclick = () => {
+    if (confirm(`حذف حساب ${b.dataset.ud} نهائيًا؟ سيُزال من كل الدورات (ملفاته وعلاماته تبقى في الدورات).`))
+      busy(b, async () => { await api("DELETE", "/users/" + encodeURIComponent(b.dataset.ud)); toast("حُذف الحساب"); await loadUsers(); });
+  });
+  document.querySelectorAll("[data-uro]").forEach((b) => b.onclick = () => {
+    const u = users.find((x) => x.email === b.dataset.uro);
+    modal(`<h3>أدوار ${esc(u.name || u.email)}</h3>
+      ${["admin", "teacher", "student"].map((x) => `<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" value="${x}" ${u.roles.includes(x) ? "checked" : ""}> ${Portal.ROLE_NAMES[x]}</label>`).join("")}
+      <p class="muted">الإدارة ترى كل شيء وتعدّل كل شيء. التغيير يسري عند الدخول التالي للمستخدم.</p>
+      <div class="acts"><button class="btn" id="roS">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+    $("roS").onclick = (e) => busy(e.target, async () => {
+      const roles = [...$("modalBox").querySelectorAll("input:checked")].map((i) => i.value);
+      await api("PUT", `/users/${encodeURIComponent(u.email)}/roles`, { roles }); closeModal(); await loadUsers();
+    });
+  });
+}
+["uq", "uRole"].forEach((id) => $(id).addEventListener("input", renderUsers));
+$("newUser").onclick = () => {
+  modal(`<h3>حساب جديد</h3>
+    <div class="field"><label>الاسم الكامل</label><input id="nN"></div>
+    <div class="field"><label>البريد الإلكتروني *</label><input id="nE" type="email" dir="ltr"></div>
+    <div class="field"><label>الهاتف</label><input id="nP" dir="ltr" placeholder="05X-XXXXXXX"></div>
+    <div class="field"><label>الدور</label><select id="nR"><option value="teacher">أستاذ/ة</option><option value="student">طالب/ة</option><option value="admin">الإدارة</option></select></div>
+    <div class="acts"><button class="btn gold" id="nS">إنشاء وإرسال البريد</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+  $("nS").onclick = (e) => busy(e.target, async () => {
+    const r = await api("POST", "/users", { name: $("nN").value, email: $("nE").value, phone: $("nP").value, role: $("nR").value });
+    closeModal(); toast(r.created ? "✓ أُنشئ الحساب وأُرسل البريد" : "✓ الحساب موجود — أُضيف الدور"); await loadUsers();
+  });
+};
+
+// ======================================================================
+(async () => {
+  P = await Portal.requireRole("admin");
+  if (!P) return;
+  Portal.header(P, [{ text: "لوحة الإدارة" }]);
+  openTab(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+index.html  ->  site/
+favicon.ico  ->  site/
+apple-touch-icon.png  ->  site/
+courses  ->  site/
+basma-center  ->  site/
+site/courses/_backup-2026-10-13  ->  backups/courses-2026-10-13/
+_backups  ->  backups/
+_backup-2026-10-14  ->  backups/
+index.backup-2026-10-13.html  ->  backups/
+lambda_function.py  ->  aws-setup/registration-backend/
+lambda.zip  ->  aws-setup/registration-backend/
+setup-registration-backend.sh  ->  aws-setup/registration-backend/
+setup-registration-backend.ps1  ->  aws-setup/registration-backend/
+images  ->  assets/
+الشعار.jpeg  ->  assets/images/
+WhatsApp Image 2026-07-08 at 12.28.06.jpeg  ->  assets/images/
+الطبخ العاطفي.mp4  ->  assets/media/
+WhatsApp Video 2026-07-11 at 15.53.32.mp4  ->  assets/media/
+WhatsApp Video 2026-07-11 at 16.27.04.mp4  ->  assets/media/
+WhatsApp Video 2026-07-11 at 16.45.43.mp4  ->  assets/media/
+קורות חיים מונה (2).pdf  ->  assets/documents/
+leads  ->  data/
+leads.xlsx  ->  data/leads/
+basma-auth  ->  _unused/duplicates/root-copies-of-aws-setup/
+basma-timesheet  ->  _unused/duplicates/root-copies-of-aws-setup/
+website-hosting  ->  _unused/duplicates/root-copies-of-aws-setup/
+README-aws-setup.md  ->  _unused/duplicates/root-copies-of-aws-setup/
+setup-aws-content-bucket.sh  ->  _unused/duplicates/root-copies-of-aws-setup/
+content-editor-policy.json  ->  _unused/duplicates/root-copies-of-aws-setup/
+api-gateway  ->  _unused/duplicates/root-copies-of-course-labs/
+cli  ->  _unused/duplicates/root-copies-of-course-labs/
+cloudformation  ->  _unused/duplicates/root-copies-of-course-labs/
+ebs  ->  _unused/duplicates/root-copies-of-course-labs/
+ec2-fundamentals  ->  _unused/duplicates/root-copies-of-course-labs/
+efs  ->  _unused/duplicates/root-copies-of-course-labs/
+kinesis  ->  _unused/duplicates/root-copies-of-course-labs/
+kms  ->  _unused/duplicates/root-copies-of-course-labs/
+route53  ->  _unused/duplicates/root-copies-of-course-labs/
+s3  ->  _unused/duplicates/root-copies-of-course-labs/
+s3-advanced  ->  _unused/duplicates/root-copies-of-course-labs/
+sqs  ->  _unused/duplicates/root-copies-of-course-labs/
+ssm  ->  _unused/duplicates/root-copies-of-course-labs/
+AWS  ->  _unused/course-labs/
+MA-acdamy  ->  _unused/old-copies/
+MA-site  ->  _unused/old-copies/
+files  ->  _unused/old-copies/
+_to_delete  ->  _unused/misc/
+yafa  ->  _unused/misc/
+images/*  ->  assets/images/
+backups renamed: _backups->2026-09, _backup-2026-10-14->2026-10-14, 2026-10-13/{courses,index.html}

@@ -1,0 +1,4 @@
+API_ID=wn4v9ey02f
+API_BASE=https://wn4v9ey02f.execute-api.us-east-1.amazonaws.com
+TABLE_NAME=basma-time-entries
+FILES_BUCKET=basma-timesheet-files-701935371429

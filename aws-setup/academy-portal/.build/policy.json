@@ -1,0 +1,13 @@
+{"Version":"2012-10-17","Statement":[
+ {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem","dynamodb:UpdateItem","dynamodb:DeleteItem","dynamodb:Query","dynamodb:BatchWriteItem"],
+  "Resource":"arn:aws:dynamodb:us-east-1:701935371429:table/ma-portal"},
+ {"Effect":"Allow","Action":["dynamodb:Scan","dynamodb:UpdateItem"],
+  "Resource":"arn:aws:dynamodb:us-east-1:701935371429:table/academy-lead-status"},
+ {"Effect":"Allow","Action":["s3:GetObject","s3:PutObject","s3:DeleteObject"],"Resource":"arn:aws:s3:::ma-portal-files-701935371429/*"},
+ {"Effect":"Allow","Action":["s3:ListBucket"],"Resource":"arn:aws:s3:::ma-portal-files-701935371429"},
+ {"Effect":"Allow","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::mona-academy-leads/registrations/all_leads.json","arn:aws:s3:::mona-academy-leads/registrations/imported_leads.json"]},
+ {"Effect":"Allow","Action":["s3:ListBucket"],"Resource":"arn:aws:s3:::mona-academy-leads"},
+ {"Effect":"Allow","Action":["cognito-idp:AdminCreateUser","cognito-idp:AdminGetUser","cognito-idp:AdminDeleteUser",
+   "cognito-idp:AdminAddUserToGroup","cognito-idp:AdminRemoveUserFromGroup","cognito-idp:ListUsersInGroup"],
+  "Resource":"arn:aws:cognito-idp:us-east-1:701935371429:userpool/us-east-1_1fQ7V1fCr"}
+]}

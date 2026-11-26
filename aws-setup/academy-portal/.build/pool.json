@@ -1,0 +1,22 @@
+{
+  "PoolName": "ma-academy-portal",
+  "UsernameConfiguration": {"CaseSensitive": false},
+  "AutoVerifiedAttributes": ["email"],
+  "Policies": {"PasswordPolicy": {"MinimumLength": 8, "RequireNumbers": true, "RequireUppercase": false,
+    "RequireLowercase": false, "RequireSymbols": false, "TemporaryPasswordValidityDays": 7}},
+  "AccountRecoverySetting": {"RecoveryMechanisms": [{"Priority": 1, "Name": "verified_email"}]},
+  "EmailConfiguration": {"EmailSendingAccount": "DEVELOPER", "SourceArn": "arn:aws:ses:us-east-1:701935371429:identity/ma-academy.co.il", "From": "Mona AlQassim Academy <info@ma-academy.co.il>"},
+  "AdminCreateUserConfig": {
+    "AllowAdminCreateUserOnly": true,
+    "InviteMessageTemplate": {
+      "EmailSubject": "حسابكم في بوابة أكاديمية منى القاسم",
+      "EmailMessage": "<div dir='rtl' style='font-family:Arial,sans-serif;font-size:15px;line-height:1.8'>أهلًا بكم،<br><br>أُنشئ لكم حساب في بوابة <b>أكاديمية منى القاسم</b>.<br><br>البريد الإلكتروني: <b>{username}</b><br>كلمة المرور المؤقتة: <b style='font-size:18px'>{####}</b><br><br>للدخول: <a href='https://ma-academy.co.il/portal/login.html'>https://ma-academy.co.il/portal/login.html</a><br><br>عند الدخول الأول ستختارون كلمة مرور خاصة بكم. كلمة المرور المؤقتة صالحة 7 أيام.<br><br>مع التحية،<br>طاقم أكاديمية منى القاسم</div>"
+    }
+  },
+  "VerificationMessageTemplate": {
+    "DefaultEmailOption": "CONFIRM_WITH_CODE",
+    "EmailSubject": "رمز استعادة كلمة المرور — أكاديمية منى القاسم",
+    "EmailMessage": "<div dir='rtl' style='font-family:Arial,sans-serif;font-size:15px'>رمز استعادة كلمة المرور الخاص بكم: <b style='font-size:20px'>{####}</b><br><br>إذا لم تطلبوا ذلك، تجاهلوا هذه الرسالة.</div>"
+  },
+  "UserPoolTags": {"project": "ma-academy-portal"}
+}

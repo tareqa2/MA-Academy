@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>دوراتي — أكاديمية منى القاسم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<nav id="topbar"></nav>
+<main class="wrap">
+  <h1 class="page" id="hello"></h1>
+  <p class="lead" id="sub"></p>
+  <div class="grid" id="courses"><div class="empty">جارٍ التحميل...</div></div>
+</main>
+<script src="js/portal-config.js"></script>
+<script src="js/portal.js"></script>
+<script>
+(async () => {
+  const p = await Portal.requireRole();
+  if (!p) return;
+  if (p.role === "admin") return (location.href = "/portal/admin.html");
+  Portal.header(p, [{ text: "دوراتي" }]);
+  document.getElementById("hello").textContent = "أهلًا " + (p.name.split(" ")[0] || "");
+  document.getElementById("sub").textContent = p.role === "teacher"
+    ? "الدورات التي تدرّسونها — اضغطوا على دورة لتسجيل الحضور، العلامات والمواد."
+    : "دوراتكم — اضغطوا على دورة لتسجيل الحضور، تنزيل المواد ورفع المهام.";
+  try {
+    const { courses } = await Portal.api("GET", "/courses");
+    const box = document.getElementById("courses");
+    if (!courses.length) {
+      box.innerHTML = `<div class="card empty" style="grid-column:1/-1">لا توجد دورات مرتبطة بحسابكم بعد. إذا كان هذا خطأ، تواصلوا مع إدارة الأكاديمية.</div>`;
+      return;
+    }
+    box.innerHTML = courses.map((c) => `
+      <a class="course-card" href="course.html?id=${c.id}">
+        <span class="pill ${c.myRole === "teacher" ? "blue" : ""}">${Portal.ROLE_NAMES[c.myRole]}</span>
+        <h3 style="margin-top:8px">${Portal.esc(c.name)}</h3>
+        <div class="meta">${Portal.esc(c.diploma)}</div>
+        <div class="meta" style="margin-top:8px">
+          ${c.startDate ? "📅 " + Portal.fmtDate(c.startDate) + (c.endDate ? " – " + Portal.fmtDate(c.endDate) : "") : ""}
+          ${c.schedule ? "<br>🕒 " + Portal.esc(c.schedule) : ""}
+          ${c.teachers.length ? "<br>👩‍🏫 " + c.teachers.map(Portal.esc).join("، ") : ""}
+        </div>
+      </a>`).join("");
+  } catch (e) {
+    document.getElementById("courses").innerHTML = `<div class="card empty" style="grid-column:1/-1">تعذّر التحميل: ${Portal.esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>

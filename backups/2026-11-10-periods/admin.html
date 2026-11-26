@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقارير الإدارة — مركز بسمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --teal:#2A8FC7; --teal2:#74B82C; --coral:#E91E85;
+  --cream:#fdf7ef; --ink:#1c2e2b; --gray:#5c6b68; --border:rgba(42,143,199,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink)}
+nav{
+  background:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 2px 14px rgba(42,143,199,.08);position:sticky;top:0;z-index:10;
+}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.nav-logo .badge{
+  width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--coral),#F06BA8);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;
+}
+.nav-logo strong{font-size:15px;font-weight:800}
+.nav-actions{display:flex;gap:8px}
+.nav-btn{
+  padding:8px 14px;border-radius:8px;border:1.5px solid var(--coral);color:var(--coral);text-decoration:none;
+  background:#fff;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit;
+}
+.nav-btn.teal{border-color:var(--teal);color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 16px 60px}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(42,143,199,.07);margin-bottom:20px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card h2 i{color:var(--coral)}
+
+.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end}
+.field label{display:block;font-size:12px;color:var(--gray);margin-bottom:5px;font-weight:700}
+.field input,.field select{
+  width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:9px;
+  font-family:inherit;font-size:13.5px;color:var(--ink);background:#fff;
+}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{
+  padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:700;color:var(--gray);cursor:pointer;
+}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.btn{
+  padding:10px 16px;border-radius:9px;border:none;background:var(--teal);color:#fff;font-family:inherit;
+  font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.coral{background:var(--coral)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 8px 24px rgba(42,143,199,.07)}
+.stat .v{font-size:24px;font-weight:800;color:var(--teal);line-height:1.2}
+.stat .l{font-size:12.5px;color:var(--gray);font-weight:600}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini th{text-align:right;color:var(--gray);font-size:12px;padding:7px 6px;border-bottom:2px solid var(--border)}
+.mini td{padding:8px 6px;border-bottom:1px solid var(--border)}
+.mini tr.click{cursor:pointer}
+.mini tr.click:hover td{background:rgba(42,143,199,.05)}
+.bar{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--teal2));margin-top:4px}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.actions select{padding:9px 10px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px}
+.actions label.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gray)}
+.progress{font-size:12.5px;color:var(--gray)}
+.active-filter{font-size:12.5px;color:var(--coral);font-weight:700;margin-bottom:10px;min-height:18px}
+
+.table-wrap{overflow-x:auto}
+table.main{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+table.main th{text-align:right;color:var(--gray);font-weight:700;font-size:12px;padding:9px 7px;border-bottom:2px solid var(--border)}
+table.main td{padding:9px 7px;border-bottom:1px solid var(--border);vertical-align:top}
+.file-link{color:var(--coral);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}
+details summary{cursor:pointer;color:var(--teal);font-weight:700}
+details p{white-space:pre-wrap;margin-top:6px;font-size:12.5px;max-width:320px}
+.empty{text-align:center;color:var(--gray);padding:26px;font-size:13.5px}
+.add-grid{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr .8fr;gap:12px;margin-bottom:12px}
+.add-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field textarea{width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:13.5px;min-height:80px;resize:vertical}
+.hours-box{display:flex;align-items:center;justify-content:center;height:41px;border-radius:9px;background:rgba(42,143,199,.08);color:var(--teal);font-weight:800;font-size:14px}
+.msg{font-size:13px;margin-top:10px;padding:9px 12px;border-radius:8px}
+.msg.ok{background:rgba(42,143,199,.08);color:var(--teal)}
+.msg.err{background:rgba(220,60,60,.08);color:#c23b3b}
+.del-btn{border:1.5px solid rgba(220,60,60,.35);background:#fff;color:#c23b3b;border-radius:7px;padding:4px 9px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.del-btn:hover{background:rgba(220,60,60,.07)}
+.del-btn:disabled{opacity:.5;cursor:wait}
+.edit-btn,.save-btn,.cancel-btn{border:1.5px solid rgba(42,143,199,.35);background:#fff;color:var(--teal);border-radius:7px;padding:4px 9px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.edit-btn:hover,.cancel-btn:hover{background:rgba(42,143,199,.07)}
+.save-btn{background:var(--teal);color:#fff;border-color:var(--teal)}
+.save-btn:disabled{opacity:.6;cursor:wait}
+.row-btns{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.table-wrap.editing{overflow:visible}
+tr.edit-row td{background:rgba(42,143,199,.06)}
+tr.edit-row input,tr.edit-row select,tr.edit-row textarea{width:100%;min-width:0;padding:6px 7px;border:1.5px solid rgba(42,143,199,.3);border-radius:7px;font-family:inherit;font-size:12.5px;background:#fff;box-sizing:border-box}
+tr.edit-row textarea{min-height:70px;resize:vertical}
+tr.edit-row .t2{display:flex;gap:4px;direction:ltr}
+tr.edit-row .t2 select{width:auto;flex:1}
+.row-err{color:#c23b3b;font-size:12px;margin-top:4px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(42,143,199,.1);color:var(--teal)}
+.tag.admin{background:rgba(233,30,133,.1);color:var(--coral)}
+.tag.warn{background:rgba(230,150,30,.12);color:#b46c00}
+#loading,#denied{text-align:center;padding:80px 24px;color:var(--gray)}
+
+@media (max-width:860px){
+  .filters,.add-grid,.add-grid2{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  nav{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading"><p>جارٍ التحقق من الحساب...</p></div>
+<div id="denied" style="display:none">
+  <p>هذه الصفحة مخصصة لحسابات الإدارة فقط.</p>
+  <p style="margin-top:10px"><a href="timesheet.html" style="color:#2A8FC7;font-weight:700">الذهاب إلى صفحة تسجيل ساعاتي</a></p>
+</div>
+
+<div id="app" style="display:none">
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <span class="badge"><i class="ti ti-report-analytics"></i></span>
+      <strong>مركز بسمه — تقارير الإدارة</strong>
+    </a>
+    <div class="nav-actions">
+      <a href="files.html" class="nav-btn teal"><i class="ti ti-folder"></i> الملفات</a>
+      <a href="timesheet.html" class="nav-btn teal"><i class="ti ti-clock-plus"></i> تسجيل ساعاتي</a>
+      <button class="nav-btn" id="logoutBtn"><i class="ti ti-logout"></i> خروج</button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <!-- الفلاتر -->
+    <div class="card">
+      <h2><i class="ti ti-filter"></i> اختيار البيانات</h2>
+      <div class="filters">
+        <div class="field"><label for="fFrom">من تاريخ</label><input type="date" id="fFrom"></div>
+        <div class="field"><label for="fTo">إلى تاريخ</label><input type="date" id="fTo"></div>
+        <div class="field"><label for="fSchool">المدرسة</label><select id="fSchool"><option value="">كل المدارس</option></select></div>
+        <div class="field"><label for="fPerson">الموظف/ة</label><select id="fPerson"><option value="">كل الموظفين</option></select></div>
+        <div class="field"><label for="fGroup">صف / طالب / مجموعة</label><input type="search" id="fGroup" placeholder="بحث..."></div>
+      </div>
+      <div class="quick">
+        <button class="chip" data-range="month">هذا الشهر</button>
+        <button class="chip" data-range="last">الشهر الماضي</button>
+        <button class="chip" data-range="3m">آخر 3 أشهر</button>
+        <button class="chip" data-range="year">هذه السنة</button>
+        <button class="chip" id="clearFilters"><i class="ti ti-x"></i> مسح الفلاتر</button>
+      </div>
+    </div>
+
+    <!-- أرقام سريعة -->
+    <div class="stats">
+      <div class="stat"><div class="v" id="sHours">0</div><div class="l">مجموع الساعات</div></div>
+      <div class="stat"><div class="v" id="sDays">0</div><div class="l">أيام عمل مسجّلة</div></div>
+      <div class="stat"><div class="v" id="sPeople">0</div><div class="l">موظفين</div></div>
+      <div class="stat"><div class="v" id="sSchools">0</div><div class="l">مدارس</div></div>
+    </div>
+
+    <!-- ملخص حسب المدرسة / الموظف -->
+    <div class="two">
+      <div class="card">
+        <h2><i class="ti ti-school"></i> حسب المدرسة</h2>
+        <div id="bySchool"></div>
+      </div>
+      <div class="card">
+        <h2><i class="ti ti-users"></i> حسب الموظف/ة</h2>
+        <div id="byPerson"></div>
+      </div>
+    </div>
+
+    <!-- إضافة ساعات باسم موظف/ة -->
+    <div class="card">
+      <h2><i class="ti ti-clock-plus"></i> إضافة ساعات لموظف/ة</h2>
+      <form id="addForm" novalidate>
+        <div class="add-grid">
+          <div class="field"><label for="aUser">الموظف/ة</label><select id="aUser"><option value="">جارٍ التحميل...</option></select></div>
+          <div class="field"><label for="aDate">التاريخ</label><input type="date" id="aDate"></div>
+          <div class="field"><label for="aStart">ساعة البداية</label><select id="aStart"></select></div>
+          <div class="field"><label for="aEnd">ساعة النهاية</label><select id="aEnd"></select></div>
+          <div class="field"><label>الساعات</label><div class="hours-box" id="aHours">—</div></div>
+        </div>
+        <div class="add-grid2">
+          <div class="field"><label for="aSchool">المدرسة</label><input type="text" id="aSchool" maxlength="200"></div>
+          <div class="field"><label for="aGroup">الصف / الطالب / المجموعة</label><input type="text" id="aGroup" maxlength="200"></div>
+        </div>
+        <div class="field" style="margin-bottom:12px"><label for="aReport">ملاحظة / تقرير (اختياري)</label><textarea id="aReport" maxlength="8000"></textarea></div>
+        <button type="submit" class="btn" id="addBtn"><i class="ti ti-device-floppy"></i> حفظ التسجيل</button>
+        <div id="addMsg"></div>
+      </form>
+    </div>
+
+    <!-- إصدار تقارير وتنزيل ملفات -->
+    <div class="card">
+      <h2><i class="ti ti-file-export"></i> إصدار تقرير / تنزيل ملفات</h2>
+      <div class="active-filter" id="activeFilter"></div>
+      <div class="actions">
+        <select id="groupBy">
+          <option value="school">تقرير مقسّم حسب المدرسة</option>
+          <option value="counselor">تقرير مقسّم حسب الموظف/ة</option>
+          <option value="none">تقرير واحد بدون تقسيم</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="withReports"> تضمين نص تقارير الجلسات</label>
+        <button class="btn" id="printBtn"><i class="ti ti-printer"></i> إصدار تقرير (PDF)</button>
+        <button class="btn ghost" id="exportBtn"><i class="ti ti-table-export"></i> Excel (CSV)</button>
+        <button class="btn coral" id="zipBtn"><i class="ti ti-file-zip"></i> تنزيل كل الملفات (ZIP)</button>
+        <span class="progress" id="zipProgress"></span>
+      </div>
+    </div>
+
+    <!-- كل التسجيلات -->
+    <div class="card">
+      <h2><i class="ti ti-list-details"></i> التسجيلات <span id="countLabel" style="font-weight:600;color:var(--gray);font-size:13px"></span></h2>
+      <div id="tableWrap" class="table-wrap"><p class="empty">جارٍ التحميل...</p></div>
+    </div>
+
+    <!-- المستخدمون -->
+    <div class="card">
+      <h2><i class="ti ti-users-group"></i> المستخدمون <span id="usersCount" style="font-weight:600;color:var(--gray);font-size:13px"></span></h2>
+      <div id="usersWrap" class="table-wrap"><p class="empty">جارٍ التحميل...</p></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script src="js/api-config.js"></script>
+<script src="js/timesheet.js"></script>
+<script src="js/schools.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const T = window.BasmaTimesheet;
+  let allEntries = [];   // كل ما في الفترة المختارة (من السيرفر)
+  let shown = [];        // بعد فلاتر المدرسة / الموظف / المجموعة
+  let editingId = null;  // التسجيل المفتوح للتعديل في الجدول (سطر واحد في كل مرة)
+
+  const token = window.BasmaAuth.requireLogin();
+  if (token) {
+    $("loading").style.display = "none";
+    if (!BasmaAuth.isAdmin()) {
+      $("denied").style.display = "block";
+    } else {
+      $("app").style.display = "block";
+      BasmaSchools.attachSchoolPicker($("aSchool"), () => allEntries.map((e) => e.school));
+      T.fetchSchools().then(BasmaSchools.addKnown).catch(() => {});
+      T.fillTimeSelect($("aStart"), "البداية");
+      T.fillTimeSelect($("aEnd"), "النهاية");
+      $("aDate").value = iso(new Date());
+      setRange("month");
+      loadUsers();
+    }
+  }
+
+  // ---------- الفترة ----------
+  function iso(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function setRange(kind) {
+    const now = new Date();
+    let from, to = now;
+    if (kind === "month") from = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (kind === "last") { from = new Date(now.getFullYear(), now.getMonth() - 1, 1); to = new Date(now.getFullYear(), now.getMonth(), 0); }
+    if (kind === "3m") from = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    if (kind === "year") from = new Date(now.getFullYear(), 0, 1);
+    $("fFrom").value = iso(from);
+    $("fTo").value = iso(to);
+    loadEntries();
+  }
+  document.querySelectorAll(".chip[data-range]").forEach((b) => b.addEventListener("click", () => setRange(b.dataset.range)));
+  $("fFrom").addEventListener("change", loadEntries);
+  $("fTo").addEventListener("change", loadEntries);
+  $("fSchool").addEventListener("change", applyFilters);
+  $("fPerson").addEventListener("change", applyFilters);
+  $("fGroup").addEventListener("input", applyFilters);
+  $("clearFilters").addEventListener("click", () => {
+    $("fSchool").value = ""; $("fPerson").value = ""; $("fGroup").value = ""; applyFilters();
+  });
+  $("logoutBtn").addEventListener("click", () => BasmaAuth.logout());
+
+  async function loadEntries() {
+    $("tableWrap").innerHTML = '<p class="empty">جارٍ التحميل...</p>';
+    try {
+      allEntries = await T.fetchEntries({ from: $("fFrom").value, to: $("fTo").value });
+      fillSelect("fSchool", uniq(allEntries.map((e) => e.school)), "كل المدارس");
+      fillSelect("fPerson", uniq(allEntries.map((e) => e.email)), "كل الموظفين", (email) => nameOf(email));
+      applyFilters();
+    } catch (e) {
+      $("tableWrap").innerHTML = `<p class="empty">${esc(e.message)}</p>`;
+    }
+  }
+
+  function uniq(arr) { return [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar")); }
+  function nameOf(email) { const e = allEntries.find((x) => x.email === email && x.name); return e ? e.name : email; }
+  function fillSelect(id, values, allLabel, labelFn) {
+    const sel = $(id), keep = sel.value;
+    sel.innerHTML = `<option value="">${allLabel}</option>` +
+      values.map((v) => `<option value="${esc(v)}">${esc(labelFn ? labelFn(v) : v)}</option>`).join("");
+    if (values.includes(keep)) sel.value = keep;
+  }
+
+  // ---------- الفلاتر داخل الفترة ----------
+  function applyFilters() {
+    const school = $("fSchool").value, person = $("fPerson").value, g = $("fGroup").value.trim();
+    shown = allEntries.filter((e) =>
+      (!school || e.school === school) &&
+      (!person || e.email === person) &&
+      (!g || String(e.group || "").includes(g)));
+    shown.sort((a, b) => (b.date + (b.start_time || "")).localeCompare(a.date + (a.start_time || "")));
+
+    $("sHours").textContent = T.totalHours(shown).toFixed(2);
+    $("sDays").textContent = shown.length;
+    $("sPeople").textContent = new Set(shown.map((e) => e.email)).size;
+    $("sSchools").textContent = new Set(shown.map((e) => e.school)).size;
+
+    const parts = [];
+    if (school) parts.push("المدرسة: " + school);
+    if (person) parts.push("الموظف/ة: " + nameOf(person));
+    if (g) parts.push("بحث: " + g);
+    $("activeFilter").textContent = `الفترة من ${$("fFrom").value} حتى ${$("fTo").value}` + (parts.length ? " · " + parts.join(" · ") : "");
+    $("countLabel").textContent = `(${shown.length})`;
+
+    renderBreakdown("bySchool", shown, (e) => e.school, "fSchool", (k) => k);
+    renderBreakdown("byPerson", shown, (e) => e.email, "fPerson", nameOf);
+    renderTable();
+  }
+
+  function renderBreakdown(target, rows, keyFn, selectId, labelFn) {
+    const map = {};
+    rows.forEach((e) => {
+      const k = keyFn(e) || "—";
+      map[k] = map[k] || { hours: 0, days: 0, people: new Set() };
+      map[k].hours += Number(e.hours || 0); map[k].days++; map[k].people.add(e.email); map[k].schools = (map[k].schools || new Set()).add(e.school);
+    });
+    const keys = Object.keys(map).sort((a, b) => map[b].hours - map[a].hours);
+    if (!keys.length) { $(target).innerHTML = '<p class="empty">لا توجد بيانات.</p>'; return; }
+    const max = map[keys[0]].hours || 1;
+    const third = selectId === "fSchool" ? "موظفين" : "مدارس";
+    $(target).innerHTML = `<table class="mini"><thead><tr><th>${selectId === "fSchool" ? "المدرسة" : "الاسم"}</th><th>ساعات</th><th>أيام</th><th>${third}</th></tr></thead><tbody>` +
+      keys.map((k) => `<tr class="click" data-k="${esc(k)}"><td>${esc(labelFn(k))}<div class="bar" style="width:${Math.max(4, map[k].hours / max * 100)}%"></div></td>
+        <td><b>${map[k].hours.toFixed(2)}</b></td><td>${map[k].days}</td><td>${selectId === "fSchool" ? map[k].people.size : map[k].schools.size}</td></tr>`).join("") +
+      "</tbody></table>";
+    $(target).querySelectorAll("tr.click").forEach((tr) => tr.addEventListener("click", () => {
+      $(selectId).value = tr.dataset.k; applyFilters();
+      $("activeFilter").scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+  }
+
+  function renderTable() {
+    if (!shown.length) { $("tableWrap").innerHTML = '<p class="empty">لا توجد تسجيلات مطابقة.</p>'; return; }
+    let html = `<table class="main"><thead><tr><th>الموظف/ة</th><th>التاريخ</th><th>الوقت</th><th>الساعات</th><th>المدرسة</th><th>الصف/الطالب/المجموعة</th><th>التقرير</th><th>الملفات</th><th></th></tr></thead><tbody>`;
+    shown.forEach((e) => {
+      const files = [];
+      if (e.invoice_key) files.push(`<a href="#" class="file-link" data-id="${e.id}" data-type="invoice"><i class="ti ti-receipt"></i> فاتورة</a>`);
+      if (e.hours_report_key) files.push(`<a href="#" class="file-link" data-id="${e.id}" data-type="hours_report"><i class="ti ti-file-spreadsheet"></i> تقرير ساعات</a>`);
+      if (e.file_key) files.push(`<a href="#" class="file-link" data-id="${e.id}" data-type="file"><i class="ti ti-paperclip"></i> ملف</a>`);
+      if (e.id === editingId) { html += editRowHtml(e, files); return; }
+      html += `<tr>
+        <td>${esc(e.name || e.email)}</td>
+        <td>${esc(e.date)}</td>
+        <td dir="ltr" style="text-align:right">${e.start_time ? esc(e.start_time + "–" + e.end_time) : "—"}</td>
+        <td>${Number(e.hours).toFixed(2)}</td>
+        <td>${esc(e.school)}</td>
+        <td>${esc(e.group || "—")}</td>
+        <td>${e.report ? `<details><summary>عرض</summary><p>${esc(e.report)}</p></details>` : "—"}</td>
+        <td>${files.length ? files.join("<br>") : "—"}</td>
+        <td><button class="edit-btn" data-id="${esc(e.id)}"><i class="ti ti-pencil"></i> تعديل</button></td>
+      </tr>`;
+    });
+    $("tableWrap").innerHTML = html + "</tbody></table>";
+    $("tableWrap").classList.toggle("editing", !!editingId);
+    $("tableWrap").querySelectorAll(".edit-btn").forEach((b) => b.addEventListener("click", () => {
+      editingId = b.dataset.id; renderTable();
+    }));
+    if (editingId) wireEditRow();
+    $("tableWrap").querySelectorAll(".file-link").forEach((a) => a.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      try {
+        const { downloadUrl } = await T.requestDownloadUrl(a.dataset.id, a.dataset.type);
+        window.open(downloadUrl, "_blank");
+      } catch (err) { alert(err.message); }
+    }));
+  }
+
+  // ---------- تعديل داخل السطر ----------
+  function editRowHtml(e, files) {
+    return `<tr class="edit-row" data-id="${esc(e.id)}">
+      <td><input type="text" id="eName" maxlength="200" value="${esc(e.name || "")}" placeholder="${esc(e.email)}"></td>
+      <td><input type="date" id="eDate" value="${esc(e.date)}"></td>
+      <td><div class="t2"><select id="eStart"></select><select id="eEnd"></select></div></td>
+      <td><b id="eHours">${Number(e.hours).toFixed(2)}</b></td>
+      <td><input type="text" id="eSchool" maxlength="200" value="${esc(e.school || "")}"></td>
+      <td><input type="text" id="eGroup" maxlength="200" value="${esc(e.group || "")}"></td>
+      <td><textarea id="eReport" maxlength="8000">${esc(e.report || "")}</textarea></td>
+      <td>${files.length ? files.join("<br>") : "—"}</td>
+      <td><div class="row-btns">
+        <button class="save-btn" id="eSave"><i class="ti ti-device-floppy"></i> حفظ</button>
+        <button class="cancel-btn" id="eCancel"><i class="ti ti-x"></i> إلغاء</button>
+        <button class="del-btn" id="eDelete"><i class="ti ti-trash"></i> حذف</button>
+      </div><div class="row-err" id="eErr"></div></td>
+    </tr>`;
+  }
+
+  function wireEditRow() {
+    const e = allEntries.find((x) => x.id === editingId);
+    if (!e) { editingId = null; return; }
+    // الأوقات بفارق نصف ساعة؛ وقت قديم (مثل 08:55) يُضاف للقائمة ليمكن إبقاؤه
+    [["eStart", e.start_time], ["eEnd", e.end_time]].forEach(([id, v]) => {
+      T.fillTimeSelect($(id), id === "eStart" ? "البداية" : "النهاية");
+      if (v && ![...$(id).options].some((o) => o.value === v)) $(id).insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(v)}</option>`);
+      $(id).value = v || "";
+    });
+    const upd = () => { const h = T.hoursBetween($("eStart").value, $("eEnd").value); $("eHours").textContent = h ? h.toFixed(2) : "—"; };
+    $("eStart").addEventListener("change", upd); $("eEnd").addEventListener("change", upd);
+    // المدرسة: نص حر أو اختيار من القائمة
+    BasmaSchools.attachSchoolPicker($("eSchool"), () => allEntries.map((x) => x.school));
+    $("eName").focus();
+
+    $("eCancel").addEventListener("click", () => { editingId = null; renderTable(); });
+
+    $("eSave").addEventListener("click", async () => {
+      const entry = {
+        email: e.email, name: $("eName").value.trim(), date: $("eDate").value,
+        startTime: $("eStart").value, endTime: $("eEnd").value,
+        school: $("eSchool").value.trim(), group: $("eGroup").value.trim(), report: $("eReport").value.trim(),
+      };
+      const err = (t) => { $("eErr").textContent = t; };
+      if (!entry.name || !entry.date || !entry.startTime || !entry.endTime || !entry.school || !entry.group) return err("يرجى تعبئة الاسم، التاريخ، الأوقات، المدرسة، والصف/المجموعة.");
+      if (!T.hoursBetween(entry.startTime, entry.endTime)) return err("ساعة النهاية يجب أن تكون بعد ساعة البداية.");
+      $("eSave").disabled = true; err("");
+      try {
+        const r = await T.adminUpdateEntry(e.id, entry);
+        BasmaSchools.addKnown([entry.school]);
+        Object.assign(e, { name: entry.name, date: entry.date, start_time: entry.startTime, end_time: entry.endTime,
+          hours: r.hours, school: entry.school, group: entry.group, report: entry.report });
+        editingId = null;
+        applyFilters();
+      } catch (ex) { err(ex.message); $("eSave").disabled = false; }
+    });
+
+    $("eDelete").addEventListener("click", async () => {
+      const files = [e.invoice_key, e.hours_report_key, e.file_key].filter(Boolean).length;
+      if (!confirm(`حذف تسجيل ${e.name || e.email} بتاريخ ${e.date} (${Number(e.hours).toFixed(2)} ساعة)؟` +
+        (files ? `\nسيتم حذف ${files} ملف/ات مرفقة أيضًا.` : "") + "\nلا يمكن التراجع عن الحذف.")) return;
+      $("eDelete").disabled = true;
+      try {
+        await T.adminDeleteEntry(e.id);
+        allEntries = allEntries.filter((x) => x.id !== e.id);
+        editingId = null;
+        applyFilters();
+      } catch (ex) { $("eErr").textContent = ex.message; $("eDelete").disabled = false; }
+    });
+  }
+
+  // ---------- إضافة ساعات ----------
+  function updateAddHours() {
+    const h = T.hoursBetween($("aStart").value, $("aEnd").value);
+    $("aHours").textContent = h ? h.toFixed(2) : "—";
+  }
+  $("aStart").addEventListener("change", updateAddHours);
+  $("aEnd").addEventListener("change", updateAddHours);
+  function addMsg(text, kind) { $("addMsg").innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; }
+
+  $("addForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const entry = {
+      email: $("aUser").value, date: $("aDate").value,
+      startTime: $("aStart").value, endTime: $("aEnd").value,
+      school: $("aSchool").value.trim(), group: $("aGroup").value.trim(), report: $("aReport").value.trim(),
+    };
+    if (!entry.email || !entry.date || !entry.startTime || !entry.endTime || !entry.school || !entry.group) {
+      addMsg("يرجى اختيار الموظف/ة وتعبئة التاريخ، البداية والنهاية، المدرسة، والصف/الطالب/المجموعة.", "err"); return;
+    }
+    if (!T.hoursBetween(entry.startTime, entry.endTime)) { addMsg("ساعة النهاية يجب أن تكون بعد ساعة البداية.", "err"); return; }
+    $("addBtn").disabled = true;
+    addMsg("جارٍ الحفظ...", "ok");
+    try {
+      const r = await T.adminCreateEntry(entry);
+      BasmaSchools.addKnown([entry.school]);
+      addMsg(`تم الحفظ (${Number(r.hours).toFixed(2)} ساعة) لـ ${$("aUser").selectedOptions[0].textContent}.`, "ok");
+      $("aStart").value = ""; $("aEnd").value = ""; $("aGroup").value = ""; $("aReport").value = "";
+      updateAddHours();
+      if (entry.date >= $("fFrom").value && entry.date <= $("fTo").value) loadEntries();
+    } catch (err) { addMsg(err.message, "err"); }
+    finally { $("addBtn").disabled = false; }
+  });
+
+  // ---------- المستخدمون ----------
+  let users = [];
+  const STATUS = { CONFIRMED: "مؤكَّد", UNCONFIRMED: "لم يؤكّد البريد", FORCE_CHANGE_PASSWORD: "بانتظار تغيير كلمة المرور", RESET_REQUIRED: "يحتاج إعادة كلمة مرور" };
+  async function loadUsers() {
+    try {
+      users = await T.adminListUsers();
+    } catch (err) {
+      $("usersWrap").innerHTML = `<p class="empty">${esc(err.message)}</p>`;
+      $("aUser").innerHTML = '<option value="">تعذّر تحميل المستخدمين</option>';
+      return;
+    }
+    const keep = $("aUser").value;
+    $("aUser").innerHTML = '<option value="">اختاروا الموظف/ة</option>' + users.filter((u) => u.status === "CONFIRMED")
+      .map((u) => `<option value="${esc(u.email)}">${esc(u.name || u.email)}</option>`).join("");
+    if (keep) $("aUser").value = keep;
+    renderUsers();
+  }
+  function renderUsers() {
+    $("usersCount").textContent = `(${users.length})`;
+    if (!users.length) { $("usersWrap").innerHTML = '<p class="empty">لا يوجد مستخدمون.</p>'; return; }
+    const me = (BasmaAuth.userEmail() || "").toLowerCase();
+    $("usersWrap").innerHTML = `<table class="main" style="min-width:700px"><thead><tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>الحالة</th><th>تاريخ التسجيل</th><th></th></tr></thead><tbody>` +
+      users.map((u) => `<tr>
+        <td>${esc(u.name || "—")} ${u.is_admin ? '<span class="tag admin">إدارة</span>' : ""}</td>
+        <td dir="ltr" style="text-align:right">${esc(u.email)}</td>
+        <td dir="ltr" style="text-align:right">${esc(u.phone || "—")}</td>
+        <td><span class="tag ${u.status === "CONFIRMED" ? "" : "warn"}">${esc(STATUS[u.status] || u.status)}</span></td>
+        <td>${esc(String(u.created || "").slice(0, 10))}</td>
+        <td>${u.is_admin || u.email === me ? "" : `<button class="del-btn" data-u="${esc(u.username)}"><i class="ti ti-user-x"></i> حذف</button>`}</td>
+      </tr>`).join("") + "</tbody></table>";
+    $("usersWrap").querySelectorAll(".del-btn").forEach((b) => b.addEventListener("click", async () => {
+      const u = users.find((x) => x.username === b.dataset.u);
+      if (!u || !confirm(`حذف حساب ${u.name || u.email}؟\nلن يتمكن من الدخول بعد الآن. لا يمكن التراجع.`)) return;
+      const withEntries = confirm(`هل تريدون حذف كل تسجيلات الساعات والملفات المرفقة لـ ${u.name || u.email} أيضًا؟\n\n"موافق" = حذف التسجيلات أيضًا\n"إلغاء" = الإبقاء على التسجيلات في التقارير`);
+      b.disabled = true;
+      try {
+        const r = await T.adminDeleteUser(u.username, withEntries);
+        users = users.filter((x) => x.username !== u.username);
+        renderUsers();
+        $("aUser").querySelector(`option[value="${CSS.escape(u.email)}"]`)?.remove();
+        if (r.entriesDeleted) loadEntries();
+        alert(`تم حذف الحساب${r.entriesDeleted ? ` و${r.entriesDeleted} تسجيلات` : ""}.`);
+      } catch (err) { alert(err.message); b.disabled = false; }
+    }));
+  }
+
+  // ---------- التقارير والملفات ----------
+  function reportTitle() {
+    const s = $("fSchool").value, p = $("fPerson").value;
+    if (s && p) return `تقرير ${nameOf(p)} — ${s}`;
+    if (s) return `تقرير مدرسة ${s}`;
+    if (p) return `تقرير ${nameOf(p)}`;
+    return "تقرير ساعات جميع الموظفين";
+  }
+  // اسم ملف بأحرف إنجليزية فقط — الأسماء العربية في اسم الملف المنزَّل قد تضيع في بعض المتصفحات
+  // (المجلدات والأسماء داخل ملف ZIP تبقى بالعربية)
+  function fileTag() {
+    const filtered = $("fSchool").value || $("fPerson").value || $("fGroup").value.trim();
+    return `${$("fFrom").value}_to_${$("fTo").value}` + (filtered ? "_filtered" : "");
+  }
+
+  $("printBtn").addEventListener("click", () => T.printReport(shown, {
+    title: reportTitle(),
+    period: `الفترة: ${$("fFrom").value} — ${$("fTo").value}` + ($("fGroup").value ? ` · ${$("fGroup").value}` : ""),
+    groupBy: $("groupBy").value,
+    includeReports: $("withReports").checked,
+    showCounselor: true,
+  }));
+  $("exportBtn").addEventListener("click", () => T.exportCsv(shown, { month: fileTag(), showEmail: true }));
+  $("zipBtn").addEventListener("click", async () => {
+    const btn = $("zipBtn");
+    btn.disabled = true;
+    $("zipProgress").textContent = "جارٍ التحضير...";
+    try {
+      const r = await T.downloadFilesZip(shown, `basma-files_${fileTag()}.zip`,
+        (d, n) => { $("zipProgress").textContent = `جارٍ التنزيل ${d} / ${n}`; });
+      $("zipProgress").textContent = r.failed ? `تم — ${r.total - r.failed} ملفات (تعذّر ${r.failed})` : `تم تنزيل ${r.total} ملفات`;
+    } catch (e) {
+      $("zipProgress").textContent = e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function esc(s) {
+    const d = document.createElement("div");
+    d.textContent = s ?? "";
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>

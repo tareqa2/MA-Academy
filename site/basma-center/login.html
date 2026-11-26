@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول — مركز بسمه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --teal:#2A8FC7; --teal2:#74B82C; --coral:#E91E85;
+  --cream:#fdf7ef; --ink:#1c2e2b; --gray:#5c6b68; --border:rgba(42,143,199,.18);
+  --err:#c62828; --ok:#2e7d32;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+}
+.card{
+  background:#fff;border-radius:20px;padding:36px 32px;max-width:440px;width:100%;
+  box-shadow:0 18px 50px rgba(42,143,199,.12);
+}
+.head{text-align:center}
+.badge{
+  width:56px;height:56px;border-radius:14px;margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;
+}
+h1{font-size:20px;font-weight:800;margin-bottom:6px}
+.sub{font-size:13.5px;color:var(--gray);margin-bottom:24px;line-height:1.7}
+.row{display:flex;gap:12px}
+.row .field{flex:1;min-width:0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;
+  font-family:inherit;font-size:15px;background:#fff;color:var(--ink);transition:border-color .2s;
+}
+.field input:focus{outline:none;border-color:var(--teal)}
+.field input.ltr{direction:ltr;text-align:right}
+.field input.bad{border-color:var(--err)}
+.hint{font-size:12px;color:var(--gray);margin-top:4px}
+.btn{
+  width:100%;padding:14px;border-radius:10px;font-weight:700;font-size:15px;font-family:inherit;
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .25s;margin-top:6px;
+}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover:not(:disabled){background:#1f78aa}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-coral:hover:not(:disabled){background:#C4126E}
+.link-btn{background:none;border:none;font-family:inherit;font-size:13px;color:var(--teal);font-weight:700;cursor:pointer;padding:0}
+.msg{display:none;font-size:13.5px;border-radius:10px;padding:10px 14px;margin-bottom:14px;line-height:1.7}
+.msg.err{display:block;background:#fdecea;color:var(--err)}
+.msg.ok{display:block;background:#edf7ee;color:var(--ok)}
+.switch{margin-top:20px;font-size:13.5px;color:var(--gray);text-align:center}
+.switch a{font-weight:700;text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--gray);font-size:13px;text-decoration:none;margin-bottom:18px}
+.step{display:none}
+.step.active{display:block}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-left:44px}
+.pw-toggle{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gray);font-size:19px;cursor:pointer}
+@media (max-width:420px){ .row{flex-direction:column;gap:0} .card{padding:28px 20px} }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <a href="index.html" class="back"><i class="ti ti-arrow-right"></i> العودة للرئيسية</a>
+
+  <!-- تسجيل الدخول -->
+  <div class="step active" id="stepLogin">
+    <div class="head">
+      <div class="badge" style="background:linear-gradient(135deg,var(--teal),var(--teal2))"><i class="ti ti-login"></i></div>
+      <h1>تسجيل الدخول</h1>
+      <p class="sub">ادخلوا بالبريد الإلكتروني أو رقم الهاتف وكلمة المرور.</p>
+    </div>
+
+    <div class="msg" id="loginMsg"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="loginId">البريد الإلكتروني أو رقم الهاتف</label>
+        <input id="loginId" class="ltr" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <div class="pw-wrap">
+          <input id="password" type="password" class="ltr" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" data-for="password" aria-label="إظهار كلمة المرور"><i class="ti ti-eye"></i></button>
+        </div>
+      </div>
+      <button class="btn btn-teal" id="loginBtn" type="submit"><i class="ti ti-lock-open"></i> دخول</button>
+    </form>
+    <p class="switch"><button class="link-btn" id="forgotLink">نسيتم كلمة المرور؟</button></p>
+  </div>
+
+  <!-- نسيت كلمة المرور: طلب رمز -->
+  <div class="step" id="stepForgot">
+    <div class="head">
+      <div class="badge" style="background:linear-gradient(135deg,var(--coral),#F06BA8)"><i class="ti ti-key"></i></div>
+      <h1>استعادة كلمة المرور</h1>
+      <p class="sub">أدخلوا البريد أو رقم الهاتف، وسيصلكم رمز الاستعادة على بريدكم الإلكتروني المسجّل.</p>
+    </div>
+    <div class="msg" id="forgotMsg"></div>
+    <form id="forgotForm" novalidate>
+      <div class="field">
+        <label for="forgotId">البريد الإلكتروني أو رقم الهاتف</label>
+        <input id="forgotId" class="ltr" autocomplete="username" required>
+      </div>
+      <button class="btn btn-coral" id="forgotBtn" type="submit"><i class="ti ti-send"></i> إرسال الرمز</button>
+    </form>
+    <p class="switch"><button class="link-btn back-to-login">العودة لتسجيل الدخول</button></p>
+  </div>
+
+  <!-- نسيت كلمة المرور: الرمز + كلمة مرور جديدة -->
+  <div class="step" id="stepReset">
+    <div class="head">
+      <div class="badge" style="background:linear-gradient(135deg,var(--coral),#F06BA8)"><i class="ti ti-lock-cog"></i></div>
+      <h1>كلمة مرور جديدة</h1>
+      <p class="sub">أدخلوا الرمز الذي وصل إلى بريدكم وكلمة المرور الجديدة.</p>
+    </div>
+    <div class="msg" id="resetMsg"></div>
+    <form id="resetForm" novalidate>
+      <div class="field">
+        <label for="resetCode">الرمز</label>
+        <input id="resetCode" class="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      </div>
+      <div class="field">
+        <label for="newPassword">كلمة المرور الجديدة</label>
+        <div class="pw-wrap">
+          <input id="newPassword" type="password" class="ltr" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" data-for="newPassword" aria-label="إظهار كلمة المرور"><i class="ti ti-eye"></i></button>
+        </div>
+        <div class="hint">8 أحرف على الأقل، منها رقم واحد على الأقل</div>
+      </div>
+      <button class="btn btn-coral" id="resetBtn" type="submit"><i class="ti ti-check"></i> حفظ كلمة المرور</button>
+    </form>
+    <p class="switch"><button class="link-btn back-to-login">العودة لتسجيل الدخول</button></p>
+  </div>
+
+  <p class="switch">ليس لديكم حساب؟ <a href="register.html" style="color:var(--coral)">إنشاء حساب جديد</a></p>
+</div>
+
+<script src="js/auth-config.js"></script>
+<script src="js/basma-auth.js"></script>
+<script>
+(function () {
+  const A = window.BasmaAuth;
+  const $ = (id) => document.getElementById(id);
+  let resetId = "";
+
+  // مسجّل دخول بالفعل؟ ننقله مباشرة
+  if (A.currentToken()) { location.replace("dashboard.html"); return; }
+
+  function show(stepId) {
+    document.querySelectorAll(".step").forEach((s) => s.classList.toggle("active", s.id === stepId));
+  }
+  function msg(el, text, kind) { el.textContent = text || ""; el.className = "msg" + (text ? " " + kind : ""); }
+
+  document.querySelectorAll(".pw-toggle").forEach((b) => b.addEventListener("click", () => {
+    const input = $(b.dataset.for);
+    input.type = input.type === "password" ? "text" : "password";
+    b.innerHTML = input.type === "password" ? '<i class="ti ti-eye"></i>' : '<i class="ti ti-eye-off"></i>';
+  }));
+  document.querySelectorAll(".back-to-login").forEach((b) => b.addEventListener("click", () => show("stepLogin")));
+
+  if (new URLSearchParams(location.search).get("new")) {
+    msg($("loginMsg"), "تم تفعيل حسابكم — يمكنكم الدخول الآن.", "ok");
+  }
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = $("loginId").value.trim();
+    const pw = $("password").value;
+    if (!id || !pw) { msg($("loginMsg"), "أدخلوا البريد/رقم الهاتف وكلمة المرور.", "err"); return; }
+    $("loginBtn").disabled = true;
+    msg($("loginMsg"), "");
+    try {
+      await A.signIn(id, pw);
+      location.href = "dashboard.html";
+    } catch (err) {
+      if (err.code === "UserNotConfirmedException" && id.includes("@")) {
+        location.href = "register.html?confirm=" + encodeURIComponent(id.toLowerCase());
+        return;
+      }
+      msg($("loginMsg"), err.message, "err");
+      $("loginBtn").disabled = false;
+    }
+  });
+
+  $("forgotLink").addEventListener("click", () => {
+    $("forgotId").value = $("loginId").value;
+    show("stepForgot");
+  });
+
+  $("forgotForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    resetId = $("forgotId").value.trim();
+    if (!resetId) { msg($("forgotMsg"), "أدخلوا البريد أو رقم الهاتف.", "err"); return; }
+    $("forgotBtn").disabled = true;
+    try {
+      const res = await A.forgotPassword(resetId);
+      const dest = res && res.CodeDeliveryDetails && res.CodeDeliveryDetails.Destination;
+      show("stepReset");
+      msg($("resetMsg"), dest
+        ? "أرسلنا رمز الاستعادة إلى البريد " + dest + " — تحققوا أيضًا من مجلد الرسائل غير المرغوب فيها (Spam)."
+        : "إذا كان الحساب موجودًا، فقد أُرسل الرمز إلى البريد المسجّل.", "ok");
+    } catch (err) {
+      msg($("forgotMsg"), err.message, "err");
+    } finally {
+      $("forgotBtn").disabled = false;
+    }
+  });
+
+  $("resetForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = $("resetCode").value.trim();
+    const pw = $("newPassword").value;
+    if (!/^\d{6}$/.test(code)) { msg($("resetMsg"), "الرمز مكوّن من 6 أرقام.", "err"); return; }
+    if (pw.length < 8 || !/\d/.test(pw)) { msg($("resetMsg"), "كلمة المرور: 8 أحرف على الأقل ومنها رقم.", "err"); return; }
+    $("resetBtn").disabled = true;
+    try {
+      await A.confirmForgotPassword(resetId, code, pw);
+      show("stepLogin");
+      $("loginId").value = resetId;
+      msg($("loginMsg"), "تم تغيير كلمة المرور — ادخلوا بالكلمة الجديدة.", "ok");
+    } catch (err) {
+      msg($("resetMsg"), err.message, "err");
+    } finally {
+      $("resetBtn").disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

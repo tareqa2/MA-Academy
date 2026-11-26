@@ -1,0 +1,6 @@
+POOL_ID=us-east-1_UHj0O56iV
+CLIENT_ID=74ve8jtaqrshualu0hal2g44nk
+AWS_REGION=us-east-1
+COGNITO_DOMAIN_PREFIX=basma-center-auth
+CALLBACK_URL=https://ma-academy.co.il/basma-center/dashboard.html
+LOGOUT_URL=https://ma-academy.co.il/basma-center/login.html

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>الدخول — أكاديمية منى القاسم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/portal.css">
+<style>
+body{background:var(--navy);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background-image:radial-gradient(circle at 85% 10%,rgba(201,162,39,.18),transparent 45%),radial-gradient(circle at 10% 90%,rgba(201,162,39,.10),transparent 40%)}
+.box{background:#fff;border-radius:16px;padding:32px 30px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25);border-top:5px solid var(--gold)}
+.logo{text-align:center;margin-bottom:22px}
+.logo strong{font-family:'Scheherazade New',serif;font-size:28px;color:var(--navy);display:block;line-height:1.3}
+.logo span{color:var(--gold);font-size:13px;font-weight:600}
+h2{font-size:17px;color:var(--navy);margin-bottom:4px}
+p.sub{color:var(--gray);font-size:13px;margin-bottom:14px}
+.field{margin-bottom:12px}
+.btn{width:100%;justify-content:center;padding:11px;margin-top:6px}
+.msg{font-size:13px;min-height:20px;margin-top:10px;text-align:center}
+.msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+.links{text-align:center;margin-top:14px;font-size:13px}
+.links button{background:none;border:none;color:var(--navy2);cursor:pointer;text-decoration:underline}
+.back{display:block;text-align:center;margin-top:18px;color:rgba(255,255,255,.7);font-size:13px;text-decoration:none}
+</style>
+</head>
+<body>
+<div>
+<div class="box">
+  <div class="logo"><strong>أكاديمية منى القاسم</strong><span>بوابة الطلاب والطاقم</span></div>
+
+  <!-- 1. الدخول -->
+  <form id="fLogin" novalidate>
+    <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" dir="ltr" required></div>
+    <div class="field"><label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <button class="btn" id="bLogin">دخول</button>
+    <div class="links"><button type="button" data-go="fForgot">نسيت كلمة المرور؟</button></div>
+  </form>
+
+  <!-- 2. أول دخول: تعيين كلمة مرور جديدة -->
+  <form id="fNew" class="hidden" novalidate>
+    <h2>أهلًا بكم! 👋</h2>
+    <p class="sub">هذا أول دخول لكم. اختاروا كلمة مرور خاصة بكم بدل المؤقتة التي وصلتكم بالبريد.</p>
+    <div class="field"><label for="np1">كلمة المرور الجديدة</label><input id="np1" type="password" autocomplete="new-password"></div>
+    <div class="field"><label for="np2">تأكيد كلمة المرور</label><input id="np2" type="password" autocomplete="new-password"></div>
+    <p class="sub">8 أحرف على الأقل، وفيها رقم واحد على الأقل.</p>
+    <button class="btn" id="bNew">حفظ والدخول</button>
+  </form>
+
+  <!-- 3. نسيت كلمة المرور -->
+  <form id="fForgot" class="hidden" novalidate>
+    <h2>استعادة كلمة المرور</h2>
+    <p class="sub">سنرسل رمزًا إلى بريدكم الإلكتروني.</p>
+    <div class="field"><label for="fEmail">البريد الإلكتروني</label><input id="fEmail" type="email" dir="ltr"></div>
+    <button class="btn" id="bForgot">إرسال الرمز</button>
+    <div class="links"><button type="button" data-go="fLogin">رجوع للدخول</button></div>
+  </form>
+
+  <form id="fReset" class="hidden" novalidate>
+    <h2>كلمة مرور جديدة</h2>
+    <p class="sub">أدخلوا الرمز الذي وصل إلى بريدكم (قد يكون في البريد غير المرغوب فيه).</p>
+    <div class="field"><label for="rCode">الرمز</label><input id="rCode" inputmode="numeric" dir="ltr" autocomplete="one-time-code"></div>
+    <div class="field"><label for="rPw">كلمة المرور الجديدة</label><input id="rPw" type="password" autocomplete="new-password"></div>
+    <button class="btn" id="bReset">حفظ</button>
+    <div class="links"><button type="button" data-go="fLogin">رجوع للدخول</button></div>
+  </form>
+
+  <div class="msg" id="msg"></div>
+</div>
+<a class="back" href="/">← العودة إلى موقع الأكاديمية</a>
+</div>
+
+<script src="js/portal-config.js"></script>
+<script src="js/portal.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let pending = null; // {email, session} عند أول دخول
+
+function show(id) {
+  ["fLogin", "fNew", "fForgot", "fReset"].forEach((f) => $(f).classList.toggle("hidden", f !== id));
+  msg("");
+  const first = $(id).querySelector("input"); if (first) first.focus();
+}
+function msg(t, ok) { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "err"); }
+document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => show(b.dataset.go));
+
+async function busy(btn, fn) {
+  btn.disabled = true; msg("");
+  try { await fn(); } catch (e) { msg(e.message); } finally { btn.disabled = false; }
+}
+
+function goNext() {
+  const next = new URLSearchParams(location.search).get("next");
+  // فقط مسارات داخل البوابة (حماية من إعادة التوجيه لموقع آخر)
+  if (next && /^\/portal\/[\w\-./?=&%]*$/.test(next) && !next.includes("login.html")) return (location.href = next);
+  location.href = Portal.profile().role === "admin" ? "/portal/admin.html" : "/portal/index.html";
+}
+
+$("fLogin").onsubmit = (e) => { e.preventDefault(); busy($("bLogin"), async () => {
+  if (!$("email").value || !$("pw").value) throw new Error("أدخلوا البريد وكلمة المرور.");
+  const r = await Portal.signIn($("email").value, $("pw").value);
+  if (r.newPasswordRequired) { pending = r; show("fNew"); return; }
+  goNext();
+}); };
+
+$("fNew").onsubmit = (e) => { e.preventDefault(); busy($("bNew"), async () => {
+  if ($("np1").value !== $("np2").value) throw new Error("كلمتا المرور غير متطابقتين.");
+  await Portal.completeNewPassword(pending.email, pending.session, $("np1").value);
+  goNext();
+}); };
+
+$("fForgot").onsubmit = (e) => { e.preventDefault(); busy($("bForgot"), async () => {
+  if (!$("fEmail").value) throw new Error("أدخلوا البريد الإلكتروني.");
+  await Portal.forgotPassword($("fEmail").value);
+  show("fReset"); msg("أُرسل الرمز إلى بريدكم.", true);
+}); };
+
+$("fReset").onsubmit = (e) => { e.preventDefault(); busy($("bReset"), async () => {
+  await Portal.confirmForgot($("fEmail").value, $("rCode").value, $("rPw").value);
+  $("email").value = $("fEmail").value; show("fLogin"); msg("تم تغيير كلمة المرور — ادخلوا الآن.", true);
+}); };
+
+// إذا كانت هناك جلسة صالحة، ندخل مباشرة
+(async () => { if (Portal.profile().role) { const t = await Portal.requireRole(); if (t) goNext(); } })();
+</script>
+</body>
+</html>

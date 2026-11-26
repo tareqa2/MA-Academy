@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>التسجيلات — أكاديمية منى القاسم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b2a4a;--navy2:#2c3e66;--gold:#c9a14a;--gold-soft:#f6efdf;--bg:#f7f5f0;--ink:#1d2433;--gray:#6b7280;--line:#e5e1d6;--green:#2f855a;--red:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+nav{background:var(--navy);color:#fff;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+nav strong{font-size:16px} nav strong span{color:var(--gold)}
+nav .who{font-size:13px;opacity:.85;display:flex;gap:10px;align-items:center}
+nav button{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:7px;padding:5px 12px;cursor:pointer;font-weight:700}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 14px 60px}
+.hidden{display:none!important}
+
+/* login */
+.login{max-width:380px;margin:70px auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 8px 30px rgba(27,42,74,.08);border-top:4px solid var(--gold)}
+.login h1{font-size:19px;color:var(--navy);margin-bottom:4px}
+.login p.sub{color:var(--gray);font-size:13px;margin-bottom:18px}
+.login label{display:block;font-size:12.5px;font-weight:700;color:var(--gray);margin:12px 0 5px}
+.login input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px}
+.login input:focus{outline:none;border-color:var(--gold)}
+.btn{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.full{width:100%;margin-top:18px}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:12px;font-size:13px;color:var(--red);min-height:18px}
+.login .forgot{display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--navy2)}
+
+/* toolbar + stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:12px;padding:14px 16px;border-right:4px solid var(--gold);cursor:pointer}
+.stat .v{font-size:24px;font-weight:800;color:var(--navy)} .stat .l{font-size:12.5px;color:var(--gray)}
+.stat.on{background:var(--gold-soft)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.toolbar input,.toolbar select{padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+.toolbar input[type=search]{flex:1;min-width:200px}
+.toolbar label.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--gray)}
+.count{font-size:13px;color:var(--gray);margin-bottom:8px}
+
+/* table */
+.tablebox{background:#fff;border-radius:12px;overflow-x:auto;box-shadow:0 4px 18px rgba(27,42,74,.05)}
+table{width:100%;border-collapse:collapse;min-width:1150px}
+th{background:var(--navy);color:#fff;font-weight:700;font-size:12.5px;padding:10px 8px;text-align:right;white-space:nowrap;position:sticky;top:0}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.contacted td{background:#fbfaf6}
+tr.archived td{opacity:.5}
+td.date{white-space:nowrap;color:var(--gray);font-size:12.5px}
+td.name{font-weight:700;min-width:130px}
+td .edited{color:var(--gold);font-size:11px;font-weight:600;margin-right:4px}
+td.phone{white-space:nowrap;direction:ltr;text-align:right}
+td.phone a{color:var(--navy2);text-decoration:none}
+td.phone a.wa{display:inline-block;margin:0 8px;font-size:11.5px;background:#25d366;color:#fff;border-radius:5px;padding:1px 7px}
+td.small{font-size:12.5px;max-width:190px}
+td.c{text-align:center}
+td input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);cursor:pointer}
+td select{padding:5px 6px;border:1.5px solid var(--line);border-radius:6px;background:#fff}
+select.full{border-color:var(--green);color:var(--green);font-weight:700}
+select.partial{border-color:var(--gold);color:#8a6a1f;font-weight:700}
+td textarea{width:220px;min-height:38px;padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;resize:vertical;font-size:12.5px}
+td textarea:focus,td select:focus{outline:none;border-color:var(--gold)}
+.rowbtns{display:flex;gap:4px}
+.rowbtns button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+.saved{font-size:11px;color:var(--gray);display:block;margin-top:3px;white-space:nowrap}
+.saved.ok{color:var(--green)} .saved.err{color:var(--red)}
+.empty{padding:40px;text-align:center;color:var(--gray)}
+
+/* edit modal */
+.modal{position:fixed;inset:0;background:rgba(27,42,74,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:440px}
+.modal h3{color:var(--navy);margin-bottom:12px}
+.modal label{display:block;font-size:12.5px;color:var(--gray);font-weight:700;margin:10px 0 4px}
+.modal input{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px}
+.modal .orig{font-size:11.5px;color:var(--gray);margin-top:2px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-start;margin-top:18px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<nav>
+  <strong>أكاديمية منى القاسم <span>· التسجيلات</span></strong>
+  <div class="who hidden" id="who"><span id="whoName"></span><button id="logoutBtn">خروج</button></div>
+</nav>
+
+<!-- تسجيل الدخول -->
+<section class="login hidden" id="loginBox">
+  <h1>دخول الطاقم</h1>
+  <p class="sub">بنفس حساب نظام مركز بسمه</p>
+  <form id="loginForm" novalidate>
+    <label for="loginId">البريد الإلكتروني أو رقم الهاتف</label>
+    <input id="loginId" autocomplete="username" required>
+    <label for="loginPw">كلمة المرور</label>
+    <input id="loginPw" type="password" autocomplete="current-password" required>
+    <button class="btn full" id="loginBtn">دخول</button>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+  <a class="forgot" href="/basma-center/login.html">نسيتم كلمة المرور؟</a>
+</section>
+
+<section class="login hidden" id="deniedBox">
+  <h1>لا توجد صلاحية</h1>
+  <p class="sub" style="margin-top:8px">هذا الحساب لا يملك صلاحية الاطلاع على تسجيلات الأكاديمية. إذا مُنحت الصلاحية للتو، سجّلوا الخروج ثم الدخول مجددًا.</p>
+  <button class="btn full ghost" onclick="logout()">خروج</button>
+</section>
+
+<!-- التسجيلات -->
+<main class="wrap hidden" id="app">
+  <div class="stats">
+    <div class="stat" data-f="all"><div class="v" id="sAll">0</div><div class="l">كل التسجيلات</div></div>
+    <div class="stat" data-f="new"><div class="v" id="sNew">0</div><div class="l">لم يُتواصَل معهم</div></div>
+    <div class="stat" data-f="contacted"><div class="v" id="sCont">0</div><div class="l">تم التواصل</div></div>
+    <div class="stat" data-f="paid"><div class="v" id="sPaid">0</div><div class="l">دفعوا (كامل/جزئي)</div></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="بحث بالاسم، الهاتف، البلد، الملاحظات...">
+    <select id="fDiploma"><option value="">كل الدبلومات</option></select>
+    <select id="fStatus">
+      <option value="all">كل الحالات</option>
+      <option value="new">لم يُتواصَل معهم</option>
+      <option value="contacted">تم التواصل</option>
+      <option value="paid">دفعوا (كامل/جزئي)</option>
+      <option value="unpaid">تم التواصل ولم يدفعوا</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="showArchived"> إظهار المؤرشفة</label>
+    <button class="btn ghost" id="refreshBtn">تحديث</button>
+    <button class="btn gold" id="exportBtn">تنزيل Excel (CSV)</button>
+  </div>
+  <div class="count" id="count"></div>
+
+  <div class="tablebox">
+    <table>
+      <thead><tr>
+        <th>التاريخ</th><th>الاسم</th><th>الهاتف</th><th>البلد</th><th>الدبلوم</th><th>الصفة</th>
+        <th>تم التواصل</th><th>دفع القسط</th><th>ملاحظات</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty hidden" id="empty">لا توجد تسجيلات مطابقة</div>
+  </div>
+</main>
+
+<!-- تعديل بيانات التسجيل -->
+<div class="modal hidden" id="editModal">
+  <div class="box">
+    <h3>تعديل بيانات التسجيل</h3>
+    <div id="editFields"></div>
+    <div class="acts">
+      <button class="btn" id="editSave">حفظ</button>
+      <button class="btn ghost" id="editCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script src="/basma-center/js/auth-config.js"></script>
+<script src="/basma-center/js/basma-auth.js"></script>
+<script src="/basma-center/js/api-config.js"></script>
+<script>
+const API = window.BASMA_API_CONFIG.baseUrl + "/academy/leads";
+const STAFF_GROUP = "academy-staff";
+const PAID = { "": "—", none: "لم يدفع", partial: "دفع جزئي", full: "دفع كامل" };
+const EDIT_FIELDS = [
+  ["fullName", "الاسم الكامل"], ["phone", "الهاتف"], ["email", "البريد الإلكتروني"],
+  ["city", "البلد"], ["diploma", "الدبلوم"], ["role", "الصفة المهنية"]
+];
+let leads = [];
+let editingId = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const show = (id) => ["loginBox", "deniedBox", "app"].forEach((x) => $(x).classList.toggle("hidden", x !== id));
+
+function tokenGroups() {
+  const t = BasmaAuth.currentToken();
+  if (!t) return null;
+  try {
+    const p = JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
+    return [].concat(p["cognito:groups"] || []);
+  } catch (e) { return null; }
+}
+
+function logout() { sessionStorage.clear(); location.reload(); }
+$("logoutBtn").onclick = logout;
+
+async function api(method, path, body) {
+  const t = BasmaAuth.currentToken();
+  if (!t) { show("loginBox"); throw new Error("انتهت الجلسة"); }
+  const res = await fetch(API + path, {
+    method,
+    headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (res.status === 401) { sessionStorage.clear(); show("loginBox"); throw new Error("انتهت الجلسة — ادخلوا مجددًا"); }
+  if (res.status === 403) { show("deniedBox"); throw new Error("لا توجد صلاحية"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "خطأ في الخادم");
+  return data;
+}
+
+// ---------- الدخول ----------
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("loginMsg").textContent = "";
+  $("loginBtn").disabled = true;
+  try {
+    await BasmaAuth.signIn($("loginId").value, $("loginPw").value);
+    start();
+  } catch (err) {
+    $("loginMsg").textContent = err.message;
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+};
+
+function start() {
+  const groups = tokenGroups();
+  if (!groups) return show("loginBox");
+  $("who").classList.remove("hidden");
+  $("whoName").textContent = BasmaAuth.userName() || BasmaAuth.userEmail();
+  if (!groups.includes(STAFF_GROUP)) return show("deniedBox");
+  show("app");
+  load();
+}
+
+// ---------- التحميل والعرض ----------
+async function load() {
+  $("refreshBtn").disabled = true;
+  try {
+    leads = (await api("GET", "")).leads || [];
+    fillDiplomaFilter();
+    render();
+  } catch (err) {
+    $("count").textContent = "تعذّر التحميل: " + err.message;
+  } finally {
+    $("refreshBtn").disabled = false;
+  }
+}
+
+const val = (l, f) => (l.edits && l.edits[f]) || l[f] || (f === "fullName" ? [l.firstName, l.lastName].filter(Boolean).join(" ") : "");
+const isPaid = (l) => l.paid === "full" || l.paid === "partial";
+
+function fillDiplomaFilter() {
+  const cur = $("fDiploma").value;
+  const all = [...new Set(leads.map((l) => val(l, "diploma")).filter(Boolean))].sort();
+  $("fDiploma").innerHTML = '<option value="">كل الدبلومات</option>' +
+    all.map((d) => `<option ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join("");
+}
+
+function fmtDate(ts) {
+  if (!ts) return "";
+  const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(ts) ? ts : ts + "Z");
+  if (isNaN(d)) return esc(ts);
+  return d.toLocaleString("en-GB", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function waNumber(phone) {
+  let d = String(phone || "").replace(/\D/g, "");
+  if (d.startsWith("972")) d = d.slice(3);
+  if (d.startsWith("0")) d = d.slice(1);
+  return d.length === 9 ? "972" + d : "";
+}
+
+function filtered() {
+  const q = $("q").value.trim().toLowerCase();
+  const dip = $("fDiploma").value;
+  const st = $("fStatus").value;
+  const arch = $("showArchived").checked;
+  return leads.filter((l) => {
+    if (!arch && l.archived) return false;
+    if (dip && val(l, "diploma") !== dip) return false;
+    if (st === "new" && l.contacted) return false;
+    if (st === "contacted" && !l.contacted) return false;
+    if (st === "paid" && !isPaid(l)) return false;
+    if (st === "unpaid" && (!l.contacted || isPaid(l))) return false;
+    if (q) {
+      const hay = [val(l, "fullName"), val(l, "phone"), val(l, "city"), val(l, "diploma"), val(l, "email"), l.notes].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function render() {
+  const active = leads.filter((l) => !l.archived);
+  $("sAll").textContent = active.length;
+  $("sNew").textContent = active.filter((l) => !l.contacted).length;
+  $("sCont").textContent = active.filter((l) => l.contacted).length;
+  $("sPaid").textContent = active.filter(isPaid).length;
+  document.querySelectorAll(".stat").forEach((s) => s.classList.toggle("on", s.dataset.f === $("fStatus").value));
+
+  const list = filtered();
+  $("count").textContent = `يظهر ${list.length} من ${leads.length}`;
+  $("empty").classList.toggle("hidden", list.length > 0);
+  $("rows").innerHTML = list.map(rowHtml).join("");
+}
+
+function rowHtml(l) {
+  const id = esc(l.id);
+  const ed = (f) => (l.edits && l.edits[f] ? '<span class="edited" title="عُدّل يدويًا">✎</span>' : "");
+  const phone = val(l, "phone");
+  const wa = waNumber(phone);
+  const savedTxt = l.updatedBy ? `${esc(l.updatedBy.split("@")[0])} · ${new Date(l.updatedAt * 1000).toLocaleDateString("en-GB")}` : "";
+  return `<tr data-id="${id}" class="${l.contacted ? "contacted" : ""} ${l.archived ? "archived" : ""}">
+    <td class="date">${fmtDate(l.timestamp)}</td>
+    <td class="name">${esc(val(l, "fullName"))}${ed("fullName")}</td>
+    <td class="phone"><a href="tel:${esc(phone)}">${esc(phone)}</a>${wa ? `<a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>` : ""}${ed("phone")}</td>
+    <td class="small">${esc(val(l, "city"))}${ed("city")}</td>
+    <td class="small">${esc(val(l, "diploma"))}${ed("diploma")}</td>
+    <td class="small">${esc(val(l, "role") === "—" ? "" : val(l, "role"))}</td>
+    <td class="c"><input type="checkbox" data-f="contacted" ${l.contacted ? "checked" : ""}></td>
+    <td><select data-f="paid" class="${esc(l.paid)}">${Object.entries(PAID).map(([k, t]) => `<option value="${k}" ${l.paid === k ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+    <td><textarea data-f="notes" placeholder="ملاحظة...">${esc(l.draft ?? l.notes)}</textarea><span class="saved">${savedTxt}</span></td>
+    <td><div class="rowbtns"><button data-act="edit">تعديل</button><button data-act="archive">${l.archived ? "استرجاع" : "أرشفة"}</button></div></td>
+  </tr>`;
+}
+
+// ---------- الحفظ ----------
+async function save(id, patch, row) {
+  const lead = leads.find((l) => String(l.id) === id);
+  const label = row && row.querySelector(".saved");
+  if (label) { label.className = "saved"; label.textContent = "جارٍ الحفظ..."; }
+  try {
+    const r = await api("PUT", "/" + encodeURIComponent(id), patch);
+    Object.assign(lead, patch, { updatedBy: r.updatedBy, updatedAt: r.updatedAt });
+    if (label) { label.className = "saved ok"; label.textContent = "✓ حُفظ"; }
+    return true;
+  } catch (err) {
+    if (label) { label.className = "saved err"; label.textContent = "✗ لم يُحفظ: " + err.message; }
+    return false;
+  }
+}
+
+$("rows").addEventListener("change", async (e) => {
+  const el = e.target, row = el.closest("tr");
+  if (!row || !el.dataset.f || el.dataset.f === "notes") return;
+  const v = el.type === "checkbox" ? el.checked : el.value;
+  const ok = await save(row.dataset.id, { [el.dataset.f]: v }, row);
+  if (!ok) return load();
+  if (el.dataset.f === "paid") el.className = v;
+  if (el.dataset.f === "contacted") row.classList.toggle("contacted", v);
+  render();
+});
+
+// المسودة تُحفظ محليًا مع كل حرف (حتى لا تضيع إذا أُعيد رسم الجدول)،
+// والحفظ في الخادم عند الخروج من الخانة
+$("rows").addEventListener("input", (e) => {
+  const el = e.target, row = el.closest("tr");
+  if (!row || el.dataset.f !== "notes") return;
+  leads.find((l) => String(l.id) === row.dataset.id).draft = el.value;
+});
+
+// الملاحظات تُحفظ عند الخروج من الخانة (وليس مع كل حرف)
+$("rows").addEventListener("focusout", (e) => {
+  const el = e.target, row = el.closest("tr");
+  if (!row || el.dataset.f !== "notes") return;
+  const lead = leads.find((l) => String(l.id) === row.dataset.id);
+  if ((lead.notes || "") === el.value) return;
+  save(row.dataset.id, { notes: el.value }, row).then((ok) => { if (ok) delete lead.draft; });
+});
+
+$("rows").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const id = btn.closest("tr").dataset.id;
+  const lead = leads.find((l) => String(l.id) === id);
+  if (btn.dataset.act === "archive") {
+    if (await save(id, { archived: !lead.archived }, btn.closest("tr"))) render();
+  } else {
+    openEdit(lead);
+  }
+});
+
+// ---------- تعديل البيانات الأصلية ----------
+function openEdit(lead) {
+  editingId = String(lead.id);
+  $("editFields").innerHTML = EDIT_FIELDS.map(([f, t]) => {
+    const orig = f === "fullName" ? val({ ...lead, edits: {} }, f) : lead[f] || "";
+    return `<label>${t}</label><input data-f="${f}" value="${esc(val(lead, f))}">
+      ${lead.edits && lead.edits[f] ? `<div class="orig">الأصل: ${esc(orig)}</div>` : ""}`;
+  }).join("");
+  $("editModal").classList.remove("hidden");
+}
+$("editCancel").onclick = () => $("editModal").classList.add("hidden");
+$("editSave").onclick = async () => {
+  const lead = leads.find((l) => String(l.id) === editingId);
+  const edits = {};
+  $("editFields").querySelectorAll("input").forEach((i) => {
+    const f = i.dataset.f;
+    const orig = f === "fullName" ? val({ ...lead, edits: {} }, f) : lead[f] || "";
+    if (i.value.trim() && i.value.trim() !== orig) edits[f] = i.value.trim();
+  });
+  $("editSave").disabled = true;
+  const row = document.querySelector(`tr[data-id="${CSS.escape(editingId)}"]`);
+  if (await save(editingId, { edits }, row)) { $("editModal").classList.add("hidden"); render(); }
+  $("editSave").disabled = false;
+};
+
+// ---------- الفلاتر والتصدير ----------
+["q", "fDiploma", "fStatus", "showArchived"].forEach((id) => $(id).addEventListener("input", render));
+document.querySelectorAll(".stat").forEach((s) => s.onclick = () => { $("fStatus").value = s.dataset.f; render(); });
+$("refreshBtn").onclick = load;
+
+$("exportBtn").onclick = () => {
+  const cell = (v) => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const head = ["التاريخ", "الاسم", "الهاتف", "البريد", "البلد", "الدبلوم", "الصفة", "تم التواصل", "الدفع", "ملاحظات", "مؤرشف"];
+  const lines = filtered().map((l) => [
+    fmtDate(l.timestamp), val(l, "fullName"), val(l, "phone"), val(l, "email"), val(l, "city"),
+    val(l, "diploma"), val(l, "role"), l.contacted ? "نعم" : "لا", PAID[l.paid || ""], l.notes, l.archived ? "نعم" : ""
+  ].map(cell).join(","));
+  const blob = new Blob(["﻿" + [head.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `academy-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+};
+
+// تنبيه قبل إغلاق الصفحة إذا كانت هناك ملاحظة لم تُحفظ بعد
+window.addEventListener("beforeunload", (e) => {
+  const el = document.activeElement;
+  if (el && el.dataset && el.dataset.f === "notes") {
+    const lead = leads.find((l) => String(l.id) === el.closest("tr").dataset.id);
+    if (lead && (lead.notes || "") !== el.value) { e.preventDefault(); e.returnValue = ""; }
+  }
+  if (leads.some((l) => l.draft !== undefined && l.draft !== (l.notes || ""))) { e.preventDefault(); e.returnValue = ""; }
+});
+
+start();
+</script>
+</body>
+</html>
